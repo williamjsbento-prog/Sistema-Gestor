@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Painel</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=Schibsted+Grotesk:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0;background:#F8F9FC}
+a{color:#3B5BDB}a:hover{color:#2F4AC0}
+select{font:inherit;font-size:13px;padding:6px 8px;border:1px solid #E5E7EB;border-radius:8px;background:#FFFFFF;color:#1F2937}
+.d{font-family:'Schibsted Grotesk',system-ui,sans-serif}
+.folha{background:#FFFFFF;border:1px solid #E5E7EB;border-radius:12px}
+.faixa{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.faixa>div{padding:18px 22px;border-left:1px solid #E5E7EB}
+.faixa>div:first-child{border-left:0}
+.bloco{padding:20px 22px 22px}
+.bloco h2{font-family:'Schibsted Grotesk',system-ui,sans-serif;font-size:18px;font-weight:700;letter-spacing:-.01em;line-height:1.2;margin:0}
+.sub{font-size:13px;color:#6B7280;margin:4px 0 0}
+.rot{font-size:13px;color:#6B7280}
+.grade{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+.grade>section+section{border-left:1px solid #E5E7EB}
+.linha{border-top:1px solid #E5E7EB}
+th{font-weight:500;color:#6B7280;text-align:left;font-size:13px;padding:0 10px 8px 0}
+td{padding:10px 10px 10px 0;border-top:1px solid #F1F3F5;font-size:14px;font-variant-numeric:tabular-nums}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #F8F9FC; font-family: 'IBM Plex Sans', system-ui, sans-serif; color: #1F2937">
+  <div style="flex: 1 0 240px; max-width: 240px; display: flex"><dc-import name="Sidebar" ativo="painel" hint-size="240px,100%"></dc-import></div>
+  <main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 32px 40px 48px">
+    <div style="max-width: 1180px; display: flex; flex-direction: column; gap: 18px">
+      <header style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+        <div>
+          <div class="rot">Painel de gestão, 2026</div>
+          <h1 class="d" style="margin: 6px 0 0; font-size: 34px; font-weight: 700; letter-spacing: -.02em; line-height: 1.05">Operações concentra 4 das 11 ações atrasadas</h1>
+        </div>
+        <div style="display: flex; gap: 8px; align-items: center">
+          <div style="display: flex; background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 8px; padding: 3px">
+            <button onClick="{{verGeral}}" style="{{abaGeral}}">Geral</button>
+            <button onClick="{{verSetor}}" style="{{abaSetor}}">Por setor</button>
+            <button onClick="{{verResp}}" style="{{abaResp}}">Por responsável</button>
+          </div>
+          <a href="#" style="display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border-radius: 8px; background: #FFFFFF; border: 1px solid #E5E7EB; color: #1F2937; text-decoration: none; font-size: 14px; font-weight: 500"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg>Excel</a>
+        </div>
+      </header>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 14px; align-items: center; font-size: 13px; color: #6B7280">
+        <label style="display: flex; align-items: center; gap: 6px">Ano <select><option>2026</option><option>2025</option></select></label>
+        <label style="display: flex; align-items: center; gap: 6px">Mês <select><option>Todos</option><option>Dezembro</option></select></label>
+        <label style="display: flex; align-items: center; gap: 6px">Setor <select><option>Todos</option><option>Comercial</option><option>Operações</option></select></label>
+        <label style="display: flex; align-items: center; gap: 6px">Responsável <select><option>Todos</option><option>Ana Ribeiro</option></select></label>
+        <label style="display: flex; align-items: center; gap: 6px; color: #1F2937"><input type="checkbox"> Só itens com report para a gestão</label>
+      </div>
+
+      <div class="folha">
+        <section aria-label="Números do ano" class="faixa">
+          <div><div class="rot">Planos e projetos em aberto</div><div class="d" style="font-size: 34px; font-weight: 700; margin-top: 6px">14</div><div class="rot">6 planos e 8 projetos</div></div>
+          <div><div class="rot">Conclusão geral</div><div class="d" style="font-size: 34px; font-weight: 700; margin-top: 6px">57%</div><div class="rot"><span style="color: #087F5B; font-weight: 500">+4 p.p.</span> desde novembro</div></div>
+          <div><div class="rot">Ações atrasadas</div><div class="d" style="font-size: 34px; font-weight: 700; margin-top: 6px; color: #C92A2A">11</div><div class="rot">de 72 ações válidas</div></div>
+          <div><div class="rot">KPIs no vermelho</div><div class="d" style="font-size: 34px; font-weight: 700; margin-top: 6px; color: #C92A2A">2</div><div class="rot">de 5 KPIs com meta</div></div>
+        </section>
+
+        <div class="grade linha">
+          <section class="bloco">
+            <h2>Operações tem a maior fatia atrasada: 25%</h2>
+            <p class="sub">Ações por setor e situação do prazo</p>
+            <div style="display: flex; gap: 16px; font-size: 13px; color: #6B7280; margin: 14px 0 6px">
+              <span style="display: flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 2px; background: #087F5B"></span>Finalizado</span>
+              <span style="display: flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 2px; background: #96F2D7"></span>Em dia</span>
+              <span style="display: flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 2px; background: #E03131"></span>Atrasado</span>
+              <span style="margin-left: auto">% atrasado</span>
+            </div>
+            <sc-for list="{{setores}}" as="s" hint-placeholder-count="6">
+              <div style="display: grid; grid-template-columns: 96px minmax(0, 1fr) 48px; align-items: center; gap: 12px; padding: 7px 0">
+                <span style="{{s.nomeEstilo}}">{{s.nome}}</span>
+                <div style="display: flex; height: 22px; gap: 2px">
+                  <div style="{{s.fin}}">{{s.f}}</div><div style="{{s.dia}}">{{s.d}}</div><div style="{{s.atr}}">{{s.a}}</div>
+                </div>
+                <span class="d" style="{{s.pctEstilo}}">{{s.pct}}%</span>
+              </div>
+            </sc-for>
+          </section>
+          <section class="bloco">
+            <h2>Retrabalho e eficiência estão no vermelho</h2>
+            <p class="sub">KPIs fora da meta no último mês lançado</p>
+            <div style="overflow-x: auto; margin-top: 14px">
+              <table style="border-collapse: collapse; width: 100%">
+                <thead><tr><th></th><th>KPI</th><th style="text-align: right">Real</th><th style="text-align: right">Meta</th></tr></thead>
+                <tbody>
+                  <sc-for list="{{atencao}}" as="k" hint-placeholder-count="4">
+                    <tr>
+                      <td style="width: 14px"><span style="{{k.farol}}"></span></td>
+                      <td><a href="KpiFicha.dc.html" style="color: #1F2937; text-decoration: none; font-weight: 500">{{k.nome}}</a><div style="font-size: 13px; color: #6B7280">{{k.setor}}, {{k.resp}}</div></td>
+                      <td class="d" style="{{k.resEstilo}}">{{k.res}}</td>
+                      <td style="text-align: right; color: #6B7280; white-space: nowrap">{{k.meta}}</td>
+                    </tr>
+                  </sc-for>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <div class="grade linha">
+          <section class="bloco">
+            <h2>Atrasos subiram em novembro: 5, o maior do semestre</h2>
+            <p class="sub">Ações concluídas e atrasadas por mês</p>
+            <div style="display: flex; gap: 16px; font-size: 13px; color: #6B7280; margin: 14px 0 0">
+              <span style="display: flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 2px; background: #3B5BDB"></span>Concluídas</span>
+              <span style="display: flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 2px; background: #E03131"></span>Atrasadas</span>
+            </div>
+            <div style="position: relative; height: 200px; margin-top: 10px; border-bottom: 1px solid #1F2937; display: flex; align-items: flex-end; gap: 4%">
+              <div style="position: absolute; left: 0; right: 0; top: 0; border-top: 1px dashed #E5E7EB"></div>
+              <div style="position: absolute; left: 0; right: 0; top: 50%; border-top: 1px dashed #E5E7EB"></div>
+              <sc-for list="{{meses}}" as="m" hint-placeholder-count="6">
+                <div style="flex: 1 1 0; height: 100%; display: flex; align-items: flex-end; justify-content: center; gap: 4px; position: relative">
+                  <div style="{{m.hc}}"><span class="d" style="position: absolute; top: -18px; left: 0; right: 0; text-align: center; font-size: 13px; font-weight: 600; color: #1F2937">{{m.c}}</span></div>
+                  <div style="{{m.ha}}"><span class="d" style="position: absolute; top: -18px; left: 0; right: 0; text-align: center; font-size: 13px; font-weight: 600; color: #C92A2A">{{m.a}}</span></div>
+                </div>
+              </sc-for>
+            </div>
+            <div style="display: flex; gap: 4%; padding-top: 6px">
+              <sc-for list="{{meses}}" as="m" hint-placeholder-count="6"><span style="flex: 1 1 0; text-align: center; font-size: 13px; color: #6B7280">{{m.nome}}</span></sc-for>
+            </div>
+          </section>
+          <section class="bloco">
+            <h2>Fábio Lima está 23 p.p. abaixo da média</h2>
+            <p class="sub">Conclusão das ações por responsável; a linha marca a média de 53%</p>
+            <div style="position: relative; margin-top: 16px">
+              <div style="position: absolute; top: 0; bottom: 0; left: calc(110px + (100% - 158px) * .53); border-left: 1px dashed #7048E8"></div>
+              <sc-for list="{{pessoas}}" as="p" hint-placeholder-count="6">
+                <div style="display: grid; grid-template-columns: 110px minmax(0, 1fr) 36px; align-items: center; gap: 6px; padding: 8px 0">
+                  <span style="font-size: 14px; white-space: nowrap">{{p.nome}}</span>
+                  <div style="height: 2px; background: #E5E7EB; position: relative"><div style="{{p.barra}}"></div><span style="{{p.ponto}}"></span></div>
+                  <span class="d" style="font-size: 14px; font-weight: 600; text-align: right">{{p.pct}}%</span>
+                </div>
+              </sc-for>
+            </div>
+          </section>
+        </div>
+
+        <section class="bloco linha">
+          <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap">
+            <h2>Mapa estratégico: 3 dos 8 objetivos estão no vermelho ou sem dado</h2>
+            <a href="Estrategia.dc.html" style="font-size: 14px; text-decoration: none; font-weight: 500">Abrir mapa →</a>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin-top: 14px; border: 1px solid #E5E7EB; border-radius: 10px; overflow: hidden">
+            <sc-for list="{{mapa}}" as="p" hint-placeholder-count="4">
+              <div style="{{p.col}}">
+                <div style="{{p.rotulo}}">{{p.nome}}</div>
+                <sc-for list="{{p.objs}}" as="o" hint-placeholder-count="2">
+                  <div style="display: flex; align-items: flex-start; gap: 8px; font-size: 13px; padding: 8px 12px; line-height: 1.35"><span style="{{o.farol}}"></span>{{o.t}}</div>
+                </sc-for>
+              </div>
+            </sc-for>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1260}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { aba: 'geral' }; }
+  renderVals() {
+    const cor = { verde: '#12B886', amarelo: '#F59F00', vermelho: '#E03131', cinza: '#ADB5BD' };
+    const bol = (f, t) => 'display: inline-block; margin-top: 3px; width: ' + t + 'px; height: ' + t + 'px; border-radius: 50%; flex-shrink: 0; background: ' + cor[f];
+    const S = [['Comercial', 5, 7, 2], ['Operações', 4, 8, 4], ['Financeiro', 3, 5, 0], ['Pessoas', 3, 5, 2], ['Qualidade', 5, 6, 2], ['TI', 3, 7, 1]];
+    const max = Math.max(...S.map((s) => s[1] + s[2] + s[3]));
+    const seg = (n, bg, fg) => 'display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; border-radius: 2px; color: ' + fg + '; background: ' + bg + '; width: ' + (n / max) * 100 + '%;' + (n ? '' : ' display: none');
+    const pior = S.reduce((m, s) => (s[3] / (s[1] + s[2] + s[3]) > m[3] / (m[1] + m[2] + m[3]) ? s : m));
+    const setores = S.map(([nome, f, d, a]) => { const pct = Math.round((a / (f + d + a)) * 100); const destaque = nome === pior[0];
+      return { nome, f, d, a, pct,
+        nomeEstilo: 'font-size: 14px; white-space: nowrap; ' + (destaque ? 'font-weight: 600' : ''),
+        pctEstilo: 'font-size: 13px; text-align: right; white-space: nowrap; ' + (destaque ? 'color: #C92A2A; font-weight: 700' : 'color: #6B7280'),
+        fin: seg(f, '#087F5B', '#FFFFFF'), dia: seg(d, '#96F2D7', '#0B5D46'), atr: seg(a, '#E03131', '#FFFFFF') }; });
+    const P = [['Elisa Moura', 74], ['Ana Ribeiro', 61], ['Bruno Carvalho', 55], ['Diego Santos', 52], ['Carla Mendes', 48], ['Fábio Lima', 30]];
+    const pessoas = P.map(([nome, pct]) => { const baixo = pct < 40;
+      return { nome, pct, barra: 'position: absolute; left: 0; top: 0; height: 2px; width: ' + pct + '%; background: ' + (baixo ? '#E03131' : '#3B5BDB'),
+        ponto: 'position: absolute; top: -6px; width: 14px; height: 14px; border-radius: 50%; left: calc(' + pct + '% - 7px); background: ' + (baixo ? '#E03131' : '#3B5BDB') }; });
+    const M = [['Jul', 6, 2], ['Ago', 9, 3], ['Set', 7, 4], ['Out', 11, 3], ['Nov', 8, 5], ['Dez', 4, 2]];
+    const meses = M.map(([nome, c, a]) => ({ nome, c, a,
+      hc: 'position: relative; width: 22px; border-radius: 3px 3px 0 0; background: #3B5BDB; height: ' + (c / 12) * 100 + '%',
+      ha: 'position: relative; width: 22px; border-radius: 3px 3px 0 0; background: #E03131; height: ' + (a / 12) * 100 + '%' }));
+    const atencao = [
+      { nome: 'Taxa de retrabalho', setor: 'Operações', resp: 'Bruno Carvalho', res: '6,3%', meta: '5%', f: 'vermelho' },
+      { nome: 'Eficiência dos projetos de melhoria', setor: 'Qualidade', resp: 'Elisa Moura', res: '52%', meta: '70%', f: 'vermelho' },
+      { nome: 'NPS de clientes', setor: 'Comercial', resp: 'Ana Ribeiro', res: '64', meta: '70', f: 'amarelo' },
+      { nome: 'Prazo médio de entrega', setor: 'Operações', resp: 'Bruno Carvalho', res: '10,6 d', meta: '10 d', f: 'amarelo' },
+    ].map((k) => ({ ...k, farol: bol(k.f, 12), resEstilo: 'text-align: right; font-weight: 700; white-space: nowrap; color: ' + (k.f === 'vermelho' ? '#C92A2A' : '#8A5A00') }));
+    const mapa = [
+      ['Financeira', [['Aumentar a receita recorrente', 'cinza'], ['Reduzir custos operacionais', 'cinza']]],
+      ['Clientes', [['Encantar os clientes', 'amarelo'], ['Entregar no prazo combinado', 'amarelo']]],
+      ['Processos internos', [['Padronizar processos críticos', 'cinza'], ['Reduzir retrabalho', 'vermelho']]],
+      ['Aprendizado e crescimento', [['Reter e desenvolver talentos', 'verde'], ['Fortalecer a cultura de indicadores', 'vermelho']]],
+    ].map(([nome, objs], i) => ({ nome,
+      col: 'padding-bottom: 6px; ' + (i ? 'border-left: 1px solid #E5E7EB' : ''),
+      rotulo: 'font-size: 13px; font-weight: 600; color: #1E1B4B; background: #EEF0FF; padding: 8px 12px; margin-bottom: 2px',
+      objs: objs.map(([t, f]) => ({ t, farol: bol(f, 10) })) }));
+    const aba = (id) => 'font: inherit; font-size: 13px; padding: 6px 12px; border-radius: 6px; border: 0; cursor: pointer; ' +
+      (this.state.aba === id ? 'background: #1E1B4B; color: #FFFFFF; font-weight: 500' : 'background: transparent; color: #6B7280');
+    return { setores, pessoas, meses, atencao, mapa,
+      abaGeral: aba('geral'), abaSetor: aba('setor'), abaResp: aba('resp'),
+      verGeral: () => this.setState({ aba: 'geral' }), verSetor: () => this.setState({ aba: 'setor' }), verResp: () => this.setState({ aba: 'resp' }) };
+  }
+}
+</script>
+</body>
+</html>

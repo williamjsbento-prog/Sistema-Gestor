@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Meu espaço · Meu trabalho</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=Schibsted+Grotesk:wght@600;700;800&amp;display=swap">
+<style>
+.d{font-family:'Schibsted Grotesk',system-ui,sans-serif}.faixa{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));background:#FFFFFF;border:1px solid #E5E7EB;border-radius:12px}.faixa>div{padding:16px 20px;border-left:1px solid #E5E7EB}.faixa>div:first-child{border-left:0}td{font-variant-numeric:tabular-nums}
+
+body{margin:0;background:#F8F9FC}
+a{color:#3B5BDB}a:hover{color:#2F4AC0}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #F8F9FC; font-family: 'IBM Plex Sans', system-ui, sans-serif; color: #1F2937">
+  <div style="flex: 1 0 240px; max-width: 240px; display: flex"><dc-import name="Sidebar" ativo="inicio" hint-size="240px,100%"></dc-import></div>
+  <main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 28px 40px 48px">
+    <div style="max-width: 1120px; display: flex; flex-direction: column; gap: 22px">
+      <header>
+        <h1 style="margin: 0; font-family: 'Schibsted Grotesk', system-ui, sans-serif; font-size: 34px; font-weight: 700; letter-spacing: -.02em; line-height: 1.05">Olá, Ana</h1>
+        <p style="margin: 4px 0 0; font-size: 14px; color: #6B7280">Terça-feira, 8 de dezembro de 2026</p>
+      </header>
+
+      <nav aria-label="Áreas do Meu espaço" style="display: flex; gap: 28px; border-bottom: 1px solid #E5E7EB; flex-wrap: wrap">
+        <a href="Main.dc.html" aria-current="page" style="display: flex; align-items: center; gap: 8px; padding: 0 2px 12px; margin-bottom: -1px; text-decoration: none; font-size: 15px; white-space: nowrap; border-bottom: 2px solid #3B5BDB; color: #1F2937; font-weight: 600"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"></rect><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>Meu trabalho</a>
+        <a href="Financas.dc.html" style="display: flex; align-items: center; gap: 8px; padding: 0 2px 12px; margin-bottom: -1px; text-decoration: none; font-size: 15px; white-space: nowrap; border-bottom: 2px solid transparent; color: #6B7280; font-weight: 500"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12V8H6a2 2 0 0 1 0-4h12v4"></path><path d="M4 6v12a2 2 0 0 0 2 2h14v-4"></path><path d="M18 12a2 2 0 0 0 0 4h4v-4z"></path></svg>Finanças</a>
+        <a href="Notas.dc.html" style="display: flex; align-items: center; gap: 8px; padding: 0 2px 12px; margin-bottom: -1px; text-decoration: none; font-size: 15px; white-space: nowrap; border-bottom: 2px solid transparent; color: #6B7280; font-weight: 500"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.5 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5z"></path><path d="M15 3v6h6"></path></svg>Notas</a>
+        <a href="Carreira.dc.html" style="display: flex; align-items: center; gap: 8px; padding: 0 2px 12px; margin-bottom: -1px; text-decoration: none; font-size: 15px; white-space: nowrap; border-bottom: 2px solid transparent; color: #6B7280; font-weight: 500"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 7l-8.5 8.5-5-5L2 17"></path><path d="M16 7h6v6"></path></svg>Carreira</a>
+      </nav>
+
+      <section aria-label="Resumo" class="faixa">
+        <div><div style="font-size: 13px; color: #6B7280">Pendentes</div><div style="font-family: 'Schibsted Grotesk', system-ui, sans-serif; font-size: 30px; font-weight: 700; margin-top: 4px">{{pendentes}}</div></div>
+        <div><div style="font-size: 13px; color: #6B7280">Atrasadas</div><div style="font-family: 'Schibsted Grotesk', system-ui, sans-serif; font-size: 30px; font-weight: 700; margin-top: 4px; color: #C92A2A">{{atrasadas}}</div></div>
+        <div><div style="font-size: 13px; color: #6B7280">Concluídas no mês</div><div style="font-family: 'Schibsted Grotesk', system-ui, sans-serif; font-size: 30px; font-weight: 700; margin-top: 4px">{{concluidasMes}}</div></div>
+        <div><div style="font-size: 13px; color: #6B7280">Minha conclusão</div><div style="font-family: 'Schibsted Grotesk', system-ui, sans-serif; font-size: 30px; font-weight: 700; margin-top: 4px">{{pct}}%</div></div>
+      </section>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+        <section style="flex: 3 1 480px; min-width: 0; background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 12px; padding: 20px">
+          <h2 style="margin: 0 0 4px; font-family: 'Schibsted Grotesk', system-ui, sans-serif; font-size: 18px; font-weight: 700; letter-spacing: -.01em">Minhas ações</h2>
+          <p style="margin: 0 0 8px; font-size: 13px; color: #6B7280">Clique no círculo para concluir.</p>
+          <sc-for list="{{grupos}}" as="g" hint-placeholder-count="3">
+            <div style="margin-top: 14px">
+              <div style="font-size: 13px; font-weight: 600; color: {{g.cor}}; margin-bottom: 4px">{{g.titulo}} <span style="color: #6B7280; font-weight: 400">({{g.qtd}})</span></div>
+              <sc-for list="{{g.itens}}" as="a" hint-placeholder-count="2">
+                <div style="display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid #F1F3F5">
+                  <button onClick="{{a.alternar}}" aria-label="{{a.rotuloBotao}}" style="{{a.estiloCirculo}}">
+                    <sc-if value="{{a.feito}}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg></sc-if>
+                  </button>
+                  <div style="flex-grow: 1; min-width: 0">
+                    <div style="{{a.estiloTitulo}}">{{a.titulo}}</div>
+                    <a href="Plano.dc.html" style="font-size: 13px; color: #6B7280; text-decoration: none">{{a.origem}}</a>
+                  </div>
+                  <span style="{{a.estiloData}}">{{a.data}}</span>
+                </div>
+              </sc-for>
+            </div>
+          </sc-for>
+        </section>
+
+        <section style="flex: 2 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+          <h2 style="margin: 0; font-family: 'Schibsted Grotesk', system-ui, sans-serif; font-size: 18px; font-weight: 700; letter-spacing: -.01em">Meus planos e projetos</h2>
+          <sc-for list="{{iniciativas}}" as="i" hint-placeholder-count="4">
+            <a href="Plano.dc.html" style="display: block; background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 12px; padding: 14px 16px; text-decoration: none; color: #1F2937">
+              <div style="display: flex; justify-content: space-between; gap: 8px; align-items: flex-start">
+                <span style="font-size: 14px; font-weight: 500">{{i.nome}}</span>
+                <span style="{{i.estiloSelo}}">{{i.prazo}}</span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 10px; margin-top: 10px">
+                <div style="flex-grow: 1; height: 8px; border-radius: 4px; background: #F1F3F5; overflow: hidden"><div style="{{i.estiloBarra}}"></div></div>
+                <span style="font-size: 13px; color: #6B7280; width: 34px; text-align: right">{{i.pct}}%</span>
+              </div>
+              <div style="font-size: 13px; color: #7048E8; margin-top: 8px; font-weight: 500">{{i.papel}}</div>
+            </a>
+          </sc-for>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { feitas: {} }; }
+  renderVals() {
+    const feitas = this.state.feitas;
+    const acoes = [
+      { id: 1, g: 0, titulo: 'Ligar para clientes detratores', origem: '2 · Recuperar NPS', data: '29/11/2026' },
+      { id: 2, g: 0, titulo: 'Revisar roteiro de atendimento', origem: '2 · Recuperar NPS', data: '04/12/2026' },
+      { id: 3, g: 1, titulo: 'Criar pesquisa pós-entrega', origem: '2 · Recuperar NPS', data: '10/12/2026' },
+      { id: 4, g: 1, titulo: 'Mapear causas do retrabalho', origem: '1 · Reduzir Retrabalho na Operação', data: '11/12/2026' },
+      { id: 5, g: 1, titulo: 'Levantar requisitos do novo site', origem: 'P01 · Novo site de vendas', data: '12/12/2026' },
+      { id: 6, g: 2, titulo: 'Implantar canal de WhatsApp', origem: '2 · Recuperar NPS', data: '20/12/2026' },
+      { id: 7, g: 2, titulo: 'Protótipo do dashboard de vendas', origem: 'P04 · Dashboard de vendas', data: '15/01/2027' },
+    ].map((a) => {
+      const feito = !!feitas[a.id];
+      return { ...a, feito,
+        rotuloBotao: feito ? 'Reabrir ação' : 'Concluir ação',
+        alternar: () => this.setState({ feitas: { ...feitas, [a.id]: !feito } }),
+        estiloCirculo: 'width: 24px; height: 24px; flex-shrink: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; ' + (feito ? 'background: #12B886; border: 2px solid #12B886' : 'background: #FFFFFF; border: 2px solid #ADB5BD'),
+        estiloTitulo: 'font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; ' + (feito ? 'color: #6B7280; text-decoration: line-through' : 'color: #1F2937'),
+        estiloData: 'font-size: 13px; flex-shrink: 0; ' + (a.g === 0 && !feito ? 'color: #C92A2A; font-weight: 500' : 'color: #6B7280'),
+      };
+    });
+    const nomes = [['Atrasadas', '#C92A2A'], ['Hoje e esta semana', '#1F2937'], ['Próximas', '#1F2937']];
+    const grupos = nomes.map(([titulo, cor], i) => {
+      const itens = acoes.filter((a) => a.g === i);
+      return { titulo, cor, itens, qtd: itens.filter((a) => !a.feito).length };
+    });
+    const nFeitas = acoes.filter((a) => a.feito).length;
+    const selo = (p) => 'font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: 999px; white-space: nowrap; ' +
+      (p === 'Atrasado' ? 'background: #FFE3E3; color: #C92A2A' : 'background: #E6FCF5; color: #087F5B');
+    const iniciativas = [
+      { nome: '2 · Recuperar NPS', pct: 58, prazo: 'Em Dia', papel: 'Responsável' },
+      { nome: 'P01 · Novo site de vendas', pct: 35, prazo: 'Em Dia', papel: 'Responsável' },
+      { nome: 'P02 · Automação de propostas', pct: 80, prazo: 'Atrasado', papel: 'Responsável' },
+      { nome: '1 · Reduzir Retrabalho na Operação', pct: 58, prazo: 'Em Dia', papel: 'Apoio' },
+    ].map((i) => ({ ...i, estiloSelo: selo(i.prazo), estiloBarra: 'height: 100%; border-radius: 4px; background: #3B5BDB; width: ' + i.pct + '%' }));
+    return {
+      grupos, iniciativas,
+      pendentes: 7 - nFeitas,
+      atrasadas: acoes.filter((a) => a.g === 0 && !a.feito).length,
+      concluidasMes: 5 + nFeitas,
+      pct: Math.round(((5 + nFeitas) / 12) * 100),
+    };
+  }
+}
+</script>
+</body>
+</html>

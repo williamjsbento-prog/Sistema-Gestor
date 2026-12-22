@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Celular · Meu trabalho</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=Schibsted+Grotesk:wght@600;700;800&amp;display=swap">
+<style>
+.d{font-family:'Schibsted Grotesk',system-ui,sans-serif}.faixa{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));background:#FFFFFF;border:1px solid #E5E7EB;border-radius:12px}.faixa>div{padding:10px 12px;border-left:1px solid #E5E7EB}.faixa>div:first-child{border-left:0}td{font-variant-numeric:tabular-nums}
+body{margin:0;background:#F8F9FC} a{color:#3B5BDB}</style>
+</helmet>
+<div style="display: flex; flex-direction: column; min-height: 100vh; background: #F8F9FC; font-family: 'IBM Plex Sans', system-ui, sans-serif; color: #1F2937">
+  <header style="background: #1E1B4B; color: #FFFFFF; padding: 18px 18px 16px; display: flex; align-items: center; gap: 12px">
+    <span style="width: 34px; height: 34px; border-radius: 8px; background: #7048E8; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600">EE</span>
+    <div style="flex-grow: 1"><div style="font-size: 16px; font-weight: 600">Olá, Ana</div><div style="font-size: 13px; color: #C5C8F0">Terça-feira, 8 de dezembro</div></div>
+  </header>
+  <main style="flex-grow: 1; padding: 16px; display: flex; flex-direction: column; gap: 14px">
+    <div class="faixa" style="grid-template-columns: repeat(3, minmax(0, 1fr))">
+      <div><div style="font-size: 11px; color: #6B7280">Pendentes</div><div style="font-family: 'Schibsted Grotesk', system-ui, sans-serif; font-size: 24px; font-weight: 700">{{pend}}</div></div>
+      <div><div style="font-size: 11px; color: #6B7280">Atrasadas</div><div style="font-family: 'Schibsted Grotesk', system-ui, sans-serif; font-size: 24px; font-weight: 700; color: #C92A2A">{{atr}}</div></div>
+      <div><div style="font-size: 11px; color: #6B7280">Feitas</div><div style="font-family: 'Schibsted Grotesk', system-ui, sans-serif; font-size: 24px; font-weight: 700; color: #087F5B">{{feitas}}</div></div>
+    </div>
+    <h2 style="margin: 4px 0 0; font-family: 'Schibsted Grotesk', system-ui, sans-serif; font-size: 18px; font-weight: 700; letter-spacing: -.01em">Minhas ações</h2>
+    <sc-for list="{{acoes}}" as="a" hint-placeholder-count="5">
+      <div style="background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 12px; padding: 12px; display: flex; gap: 12px; align-items: center">
+        <button aria-label="Marcar como concluída" onClick="{{a.alternar}}" style="{{a.circulo}}">{{a.check}}</button>
+        <div style="flex-grow: 1; min-width: 0"><div style="{{a.tituloEstilo}}">{{a.o}}</div><div style="font-size: 13px; color: #6B7280; margin-top: 2px">{{a.plano}}</div></div>
+        <span style="{{a.selo}}">{{a.fim}}</span>
+      </div>
+    </sc-for>
+  </main>
+  <nav aria-label="Menu" style="position: sticky; bottom: 0; background: #FFFFFF; border-top: 1px solid #E5E7EB; display: grid; grid-template-columns: repeat(4, 1fr); padding: 8px 0 18px">
+    <a href="Celular.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 12px; font-weight: 600; color: #3B5BDB; text-decoration: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"></rect><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>Trabalho</a>
+    <a href="Financas.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 12px; color: #6B7280; text-decoration: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M20 12V8H6a2 2 0 0 1 0-4h12v4"></path><path d="M4 6v12a2 2 0 0 0 2 2h14v-4"></path><path d="M18 12a2 2 0 0 0 0 4h4v-4z"></path></svg>Finanças</a>
+    <a href="Notas.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 12px; color: #6B7280; text-decoration: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M15.5 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5z"></path><path d="M15 3v6h6"></path></svg>Notas</a>
+    <a href="Painel.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 12px; color: #6B7280; text-decoration: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 3v18h18"></path><path d="M7 15l4-4 3 3 5-6"></path></svg>Painel</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { a: [
+    { o: 'Mapear causas do retrabalho', plano: '1 · Reduzir Retrabalho', fim: '2026-11-20', f: false },
+    { o: 'Ligar para clientes detratores', plano: '2 · Recuperar NPS', fim: '2026-11-29', f: false },
+    { o: 'Criar pesquisa pós-entrega', plano: '2 · Recuperar NPS', fim: '2026-12-10', f: false },
+    { o: 'Implantar canal de WhatsApp', plano: '2 · Recuperar NPS', fim: '2026-12-20', f: false },
+    { o: 'Revisar roteiro de atendimento', plano: '2 · Recuperar NPS', fim: '2026-12-04', f: true },
+  ] }; }
+  renderVals() {
+    const HOJE = '2026-12-08';
+    const L = this.state.a;
+    return { pend: L.filter((x) => !x.f).length, atr: L.filter((x) => !x.f && x.fim < HOJE).length, feitas: L.filter((x) => x.f).length,
+      acoes: L.map((x, i) => { const atras = !x.f && x.fim < HOJE; return { ...x, fim: x.fim.slice(8, 10) + '/' + x.fim.slice(5, 7), check: x.f ? '✓' : '',
+        circulo: 'font: inherit; flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%; cursor: pointer; font-size: 13px; color: #FFFFFF; ' + (x.f ? 'background: #12B886; border: 0' : 'background: #FFFFFF; border: 2px solid #CED4DA'),
+        tituloEstilo: 'font-size: 14px; font-weight: 500; ' + (x.f ? 'text-decoration: line-through; color: #6B7280' : ''),
+        selo: 'font-size: 13px; font-weight: 500; padding: 2px 8px; border-radius: 999px; ' + (atras ? 'background: #FFE3E3; color: #C92A2A' : 'background: #F1F3F5; color: #6B7280'),
+        alternar: () => this.setState({ a: this.state.a.map((y, j) => j === i ? { ...y, f: !y.f } : y) }) }; }) };
+  }
+}
+</script>
+</body>
+</html>

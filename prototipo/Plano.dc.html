@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Plano de ação</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=Schibsted+Grotesk:wght@600;700;800&amp;display=swap">
+<style>
+.d{font-family:'Schibsted Grotesk',system-ui,sans-serif}.faixa{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));background:#FFFFFF;border:1px solid #E5E7EB;border-radius:12px}.faixa>div{padding:16px 20px;border-left:1px solid #E5E7EB}.faixa>div:first-child{border-left:0}td{font-variant-numeric:tabular-nums}
+
+body{margin:0;background:#F8F9FC}
+a{color:#3B5BDB}a:hover{color:#2F4AC0}
+th{font-weight:500;color:#6B7280;text-align:left;font-size:13px;padding:10px 8px;background:#F8F9FC}
+td{padding:9px 8px;border-top:1px solid #F1F3F5;font-size:13px;white-space:nowrap}
+select{font:inherit;font-size:13px;padding:5px 6px;border:1px solid transparent;border-radius:6px;background:transparent;color:#1F2937}
+select:hover{border-color:#E5E7EB}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #F8F9FC; font-family: 'IBM Plex Sans', system-ui, sans-serif; color: #1F2937">
+  <div style="flex: 1 0 240px; max-width: 240px; display: flex"><dc-import name="Sidebar" ativo="planos" hint-size="240px,100%"></dc-import></div>
+  <main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 28px 40px 48px">
+    <div style="max-width: 1160px; display: flex; flex-direction: column; gap: 18px">
+      <a href="#" style="font-size: 13px; text-decoration: none">← Planos de Ação</a>
+      <header style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px">
+        <div style="min-width: 0">
+          <h1 style="margin: 0; font-family: 'Schibsted Grotesk', system-ui, sans-serif; font-size: 34px; font-weight: 700; letter-spacing: -.02em; line-height: 1.05">2 · Recuperar NPS</h1>
+          <p style="margin: 6px 0 0; font-size: 14px; color: #6B7280">Problema: NPS caiu para 64 em agosto</p>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px">
+            <a href="KpiFicha.dc.html" style="display: flex; align-items: center; gap: 6px; font-size: 13px; text-decoration: none; color: #1F2937; background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 999px; padding: 4px 10px"><span style="width: 9px; height: 9px; border-radius: 50%; background: #F59F00"></span>KPI: NPS de Clientes</a>
+            <a href="Estrategia.dc.html" style="font-size: 13px; text-decoration: none; color: #1F2937; background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 999px; padding: 4px 10px">Objetivo: Encantar os clientes</a>
+            <span style="font-size: 13px; background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 999px; padding: 4px 10px">Comercial · Ana Ribeiro · apoio Carla Mendes</span>
+          </div>
+        </div>
+        <div style="display: flex; gap: 8px">
+          <a href="#" aria-label="Mais opções" style="display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 8px; background: #FFFFFF; border: 1px solid #E5E7EB; color: #1F2937"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"></circle><circle cx="12" cy="12" r="2"></circle><circle cx="19" cy="12" r="2"></circle></svg></a>
+          <button onClick="{{novaAcao}}" style="font: inherit; font-size: 14px; font-weight: 500; display: flex; align-items: center; gap: 6px; padding: 0 14px; height: 40px; border: 0; border-radius: 8px; background: #3B5BDB; color: #FFFFFF; cursor: pointer">+ Nova ação</button>
+        </div>
+      </header>
+
+      <section aria-label="Indicadores" class="faixa">
+        <div><div style="font-size: 13px; color: #6B7280">% de conclusão</div><div style="font-family: 'Schibsted Grotesk', system-ui, sans-serif; font-size: 30px; font-weight: 700; margin-top: 4px">{{pct}}%</div><div style="height: 6px; border-radius: 3px; background: #F1F3F5; margin-top: 6px; overflow: hidden"><div style="{{barra}}"></div></div></div>
+        <div><div style="font-size: 13px; color: #6B7280">% de atraso</div><div style="font-family: 'Schibsted Grotesk', system-ui, sans-serif; font-size: 30px; font-weight: 700; margin-top: 4px">{{atraso}}%</div></div>
+        <div><div style="font-size: 13px; color: #6B7280">Status</div><div style="margin-top: 8px"><span style="{{seloStatus}}">{{status}}</span></div></div>
+        <div><div style="font-size: 13px; color: #6B7280">Prazo</div><div style="margin-top: 8px"><span style="{{seloPrazo}}">{{prazo}}</span></div></div>
+        <div><div style="font-size: 13px; color: #6B7280">Período</div><div style="font-size: 14px; font-weight: 500; margin-top: 8px">01/09/2026 a 31/01/2027</div></div>
+      </section>
+
+      <section style="background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 12px; overflow-x: auto">
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 14px 16px">
+          <h2 style="margin: 0; font-family: 'Schibsted Grotesk', system-ui, sans-serif; font-size: 18px; font-weight: 700; letter-spacing: -.01em">Ações ({{nAcoes}})</h2>
+          <span style="font-size: 13px; color: #6B7280">Edite na própria linha · salva sozinho</span>
+        </div>
+        <table style="border-collapse: collapse; width: 100%; min-width: 1000px">
+          <thead><tr><th>O quê</th><th>Por quê</th><th>Responsável</th><th>Apoio</th><th>Início</th><th>Fim</th><th style="width: 130px">%</th><th>Status</th><th>Prazo</th></tr></thead>
+          <tbody>
+            <sc-for list="{{acoes}}" as="a" hint-placeholder-count="6">
+              <tr>
+                <td style="font-weight: 500">{{a.o}}</td>
+                <td style="color: #6B7280">{{a.p}}</td>
+                <td>{{a.r}}</td>
+                <td style="color: #6B7280">{{a.ap}}</td>
+                <td>{{a.ini}}</td>
+                <td>{{a.fimTxt}}</td>
+                <td><div style="display: flex; align-items: center; gap: 8px"><div style="flex-grow: 1; height: 6px; border-radius: 3px; background: #F1F3F5; overflow: hidden"><div style="{{a.barra}}"></div></div><span style="font-size: 13px; color: #6B7280; width: 32px">{{a.pct}}%</span></div></td>
+                <td><select aria-label="Status da ação" value="{{a.status}}" onChange="{{a.mudar}}"><option>Não Iniciado</option><option>Em Andamento</option><option>Concluído</option><option>Cancelado</option></select></td>
+                <td><span style="{{a.seloPrazo}}">{{a.prazo}}</span></td>
+              </tr>
+            </sc-for>
+          </tbody>
+        </table>
+      </section>
+      <p style="margin: 0; font-size: 13px; color: #6B7280; display: flex; align-items: center; gap: 6px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#7048E8" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>Onde, como e quanto: disponível no Profissional</p>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { acoes: [
+      { id: 1, o: 'Ligar para clientes detratores', p: 'Entender as notas baixas', r: 'Ana Ribeiro', ap: 'Carla Mendes', ini: '2026-10-01', fim: '2026-11-29', pct: 60, status: 'Em Andamento' },
+      { id: 2, o: 'Revisar roteiro de atendimento', p: 'Padronizar a conversa', r: 'Ana Ribeiro', ap: '—', ini: '2026-10-15', fim: '2026-12-04', pct: 30, status: 'Em Andamento' },
+      { id: 3, o: 'Criar pesquisa pós-entrega', p: 'Medir a cada entrega', r: 'Ana Ribeiro', ap: 'Diego Santos', ini: '2026-11-01', fim: '2026-12-10', pct: 80, status: 'Em Andamento' },
+      { id: 4, o: 'Reunião mensal de feedback', p: 'Ouvir o time de vendas', r: 'Bruno Carvalho', ap: '—', ini: '2026-09-01', fim: '2026-09-30', pct: 100, status: 'Concluído' },
+      { id: 5, o: 'Implantar canal de WhatsApp', p: 'Responder mais rápido', r: 'Ana Ribeiro', ap: 'Fábio Lima', ini: '2026-11-15', fim: '2026-12-20', pct: 50, status: 'Em Andamento' },
+      { id: 6, o: 'Publicar melhorias aos clientes', p: 'Mostrar que ouvimos', r: 'Carla Mendes', ap: 'Ana Ribeiro', ini: '2026-12-01', fim: '2027-01-31', pct: 30, status: 'Em Andamento' },
+    ], extra: 0 };
+  }
+  renderVals() {
+    const HOJE = '2026-12-08';
+    const br = (d) => d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4);
+    const selo = (t) => {
+      const c = { 'Dentro Previsto': 'background: #E6FCF5; color: #087F5B', 'Em Dia': 'background: #E6FCF5; color: #087F5B', 'Finalizado': 'background: #E6FCF5; color: #087F5B',
+        'Fora Previsto': 'background: #FFE3E3; color: #C92A2A', 'Atrasado': 'background: #FFE3E3; color: #C92A2A', 'Em Aberto': 'background: #FFF3BF; color: #8A5A00' }[t] || 'background: #F1F3F5; color: #6B7280';
+      return 'font-size: 13px; font-weight: 500; padding: 2px 8px; border-radius: 999px; white-space: nowrap; ' + c;
+    };
+    const lista = this.state.acoes;
+    const validas = lista.filter((a) => a.status !== 'Cancelado');
+    const prazoDe = (a) => a.status === 'Cancelado' ? 'Cancelada' : (a.pct >= 100 || a.fim >= HOJE) ? 'Dentro Previsto' : 'Fora Previsto';
+    const pct = validas.length ? Math.round(validas.reduce((s, a) => s + a.pct, 0) / validas.length) : 0;
+    const fora = validas.filter((a) => prazoDe(a) === 'Fora Previsto').length;
+    const termino = validas.reduce((m, a) => (a.fim > m ? a.fim : m), '');
+    const status = pct >= 100 ? 'Finalizado' : 'Em Aberto';
+    const prazo = pct >= 100 ? 'Finalizado' : termino >= HOJE ? 'Em Dia' : 'Atrasado';
+    const acoes = lista.map((a) => ({ ...a, ini: br(a.ini), fimTxt: br(a.fim), prazo: prazoDe(a), seloPrazo: selo(prazoDe(a)),
+      barra: 'height: 100%; border-radius: 3px; width: ' + a.pct + '%; background: ' + (a.pct >= 100 ? '#12B886' : '#3B5BDB'),
+      mudar: (e) => {
+        const novo = e.target.value;
+        this.setState({ acoes: this.state.acoes.map((x) => x.id !== a.id ? x : { ...x, status: novo, pct: novo === 'Concluído' ? 100 : (novo === 'Não Iniciado' ? 0 : Math.min(x.pct, 90)) }) });
+      } }));
+    return { acoes, pct, nAcoes: validas.length, atraso: validas.length ? Math.round((fora / validas.length) * 100) : 0,
+      status, prazo, seloStatus: selo(status), seloPrazo: selo(prazo),
+      barra: 'height: 100%; background: #3B5BDB; width: ' + pct + '%',
+      novaAcao: () => this.setState({ acoes: [...lista, { id: Date.now(), o: 'Nova ação', p: '—', r: 'Ana Ribeiro', ap: '—', ini: HOJE, fim: '2026-12-31', pct: 0, status: 'Não Iniciado' }] }) };
+  }
+}
+</script>
+</body>
+</html>

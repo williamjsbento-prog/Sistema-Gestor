@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Ações</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=Schibsted+Grotesk:wght@600;700;800&amp;display=swap">
+<style>
+.d{font-family:'Schibsted Grotesk',system-ui,sans-serif}.faixa{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));background:#FFFFFF;border:1px solid #E5E7EB;border-radius:12px}.faixa>div{padding:16px 20px;border-left:1px solid #E5E7EB}.faixa>div:first-child{border-left:0}td{font-variant-numeric:tabular-nums}
+
+body{margin:0;background:#F8F9FC}
+a{color:#3B5BDB}a:hover{color:#2F4AC0}
+th{font-weight:500;color:#6B7280;text-align:left;font-size:13px;padding:10px 12px;background:#F8F9FC}
+td{padding:11px 12px;border-top:1px solid #F1F3F5;font-size:13px;white-space:nowrap}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #F8F9FC; font-family: 'IBM Plex Sans', system-ui, sans-serif; color: #1F2937">
+  <div style="flex: 1 0 240px; max-width: 240px; display: flex"><dc-import name="Sidebar" ativo="acoes" hint-size="240px,100%"></dc-import></div>
+  <main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 28px 40px 48px">
+    <div style="max-width: 1160px; display: flex; flex-direction: column; gap: 20px">
+      <header style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px">
+        <div><h1 style="margin: 0; font-family: 'Schibsted Grotesk', system-ui, sans-serif; font-size: 34px; font-weight: 700; letter-spacing: -.02em; line-height: 1.05">Ações</h1><p style="margin: 6px 0 0; font-size: 14px; color: #6B7280">Use as setas para mover o cartão entre colunas</p></div>
+        <a href="#" style="font: inherit; font-size: 14px; font-weight: 500; display: flex; align-items: center; gap: 6px; padding: 0 14px; height: 40px; border: 0; border-radius: 8px; background: #3B5BDB; color: #FFFFFF; cursor: pointer; text-decoration: none">+ Nova ação</a>
+      </header>
+      <section style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; align-items: start">
+        <sc-for list="{{colunas}}" as="c" hint-placeholder-count="4">
+          <div style="background: #F1F3F5; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px; min-height: 360px">
+            <div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 600"><span>{{c.nome}}</span><span style="color: #6B7280">{{c.n}}</span></div>
+            <sc-for list="{{c.cards}}" as="a" hint-placeholder-count="3">
+              <div style="background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px">
+                <div style="font-size: 14px; font-weight: 500">{{a.o}}</div>
+                <div style="font-size: 13px; color: #6B7280">{{a.plano}}</div>
+                <div style="display: flex; justify-content: space-between; align-items: center; font-size: 13px"><span>{{a.r}}</span><span style="{{a.selo}}">{{a.fim}}</span></div>
+                <div style="display: flex; justify-content: flex-end; gap: 4px">
+                  <sc-if value="{{a.podeVoltar}}" hint-placeholder="true"><button aria-label="Voltar coluna" onClick="{{a.voltar}}" style="font: inherit; width: 28px; height: 28px; border: 1px solid #E5E7EB; border-radius: 6px; background: #FFFFFF; cursor: pointer">←</button></sc-if>
+                  <sc-if value="{{a.podeAvancar}}" hint-placeholder="true"><button aria-label="Avançar coluna" onClick="{{a.avancar}}" style="font: inherit; width: 28px; height: 28px; border: 1px solid #E5E7EB; border-radius: 6px; background: #FFFFFF; cursor: pointer">→</button></sc-if>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </sc-for>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { a: [
+    { id: 1, o: 'Mapear causas do retrabalho', plano: '1 · Reduzir Retrabalho', r: 'Diego Santos', fim: '2026-11-20', c: 1 },
+    { id: 2, o: 'Ligar para clientes detratores', plano: '2 · Recuperar NPS', r: 'Ana Ribeiro', fim: '2026-11-29', c: 1 },
+    { id: 3, o: 'Criar pesquisa pós-entrega', plano: '2 · Recuperar NPS', r: 'Ana Ribeiro', fim: '2026-12-10', c: 1 },
+    { id: 4, o: 'Rever rotas da região Sul', plano: '3 · Encurtar Prazo', r: 'Diego Santos', fim: '2026-12-18', c: 0 },
+    { id: 5, o: 'Entrevistas de desligamento', plano: '4 · Retenção de Pessoas', r: 'Carla Mendes', fim: '2026-12-15', c: 0 },
+    { id: 6, o: 'Checklist de inspeção final', plano: '1 · Reduzir Retrabalho', r: 'Elisa Moura', fim: '2027-01-15', c: 0 },
+    { id: 7, o: 'Reunião mensal de feedback', plano: '2 · Recuperar NPS', r: 'Bruno Carvalho', fim: '2026-09-30', c: 2 },
+    { id: 8, o: 'Definir donos dos KPIs', plano: '6 · Rotina de Indicadores', r: 'Fábio Lima', fim: '2026-10-31', c: 2 },
+    { id: 9, o: 'Comprar software de rotas', plano: '3 · Encurtar Prazo', r: 'Diego Santos', fim: '2026-10-15', c: 3 },
+  ] }; }
+  renderVals() {
+    const HOJE = '2026-12-08';
+    const nomes = ['Não Iniciado', 'Em Andamento', 'Concluído', 'Cancelado'];
+    const mover = (id, d) => this.setState({ a: this.state.a.map((x) => x.id === id ? { ...x, c: x.c + d } : x) });
+    return { colunas: nomes.map((nome, i) => { const cards = this.state.a.filter((x) => x.c === i);
+      return { nome, n: cards.length, cards: cards.map((x) => { const atras = x.c < 2 && x.fim < HOJE;
+        return { ...x, fim: x.fim.slice(8, 10) + '/' + x.fim.slice(5, 7) + '/' + x.fim.slice(0, 4),
+          selo: 'padding: 2px 8px; border-radius: 999px; font-weight: 500; ' + (atras ? 'background: #FFE3E3; color: #C92A2A' : 'background: #F1F3F5; color: #6B7280'),
+          podeVoltar: i > 0, podeAvancar: i < 3, voltar: () => mover(x.id, -1), avancar: () => mover(x.id, 1) }; }) }; }) };
+  }
+}
+</script>
+</body>
+</html>
