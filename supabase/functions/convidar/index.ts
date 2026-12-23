@@ -9,7 +9,8 @@
 //  - CORS só para SITE_URL; respostas de erro genéricas (detalhes ficam no log da função).
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.120.0';
 
-const SITE_URL = Deno.env.get('SITE_URL')!; // ex.: https://app.gestor.com.br
+// Endereço do site: variável SITE_URL ou, se não existir, o endereço de produção.
+const SITE_URL = Deno.env.get('SITE_URL') || 'https://sistema-gestor-xu56.vercel.app';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const cors = {
