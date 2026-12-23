@@ -17,7 +17,7 @@ Tempo estimado: 1 a 2 horas na primeira vez.
 2. Aplique as migrações **em ordem**, no **SQL Editor** (cole e rode um arquivo por vez):
    `0001_schema.sql`, `0002_rls.sql`, `0003_funcoes.sql`, `0004_seguranca.sql`,
    `0005_projetos_mapa.sql`, `0006_login_empresa.sql`, `0007_ferramentas_qualidade.sql`,
-   `0008_setores_documentos.sql` (todos em `supabase/migrations/`).
+   `0008_setores_documentos.sql`, `0009_endurecimento.sql` (todos em `supabase/migrations/`).
    Com a CLI do Supabase é um comando só: `supabase link` e depois `supabase db push`.
 3. **Authentication › URL Configuration**: em *Site URL* coloque o endereço do site
    (ex.: `https://gestor-teste.vercel.app`) e em *Redirect URLs* `https://gestor-teste.vercel.app/**`.

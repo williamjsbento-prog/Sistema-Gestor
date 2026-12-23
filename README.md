@@ -15,7 +15,7 @@ npm run build
 
 Sem `.env`, o app roda em **modo demonstração**: os dados ficam no `localStorage` e o login é simulado. Para usar o Supabase:
 
-1. Crie um projeto no Supabase e rode, em ordem, as migrations de `supabase/migrations/` (0001 a 0008) e aplique o `supabase/config.toml` (política de senha, sessão, limites).
+1. Crie um projeto no Supabase e rode, em ordem, as migrations de `supabase/migrations/` (0001 a 0009) e aplique o `supabase/config.toml` (política de senha, sessão, limites).
 2. Publique as Edge Functions `entrar` (com `--no-verify-jwt`) e `convidar`, e defina `supabase secrets set SITE_URL=https://seu-dominio`.
 3. Copie `.env.example` para `.env` e preencha `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY`.
 4. Rode os testes de banco: `supabase test db` (RLS, funções e segurança, em `supabase/tests/`).
