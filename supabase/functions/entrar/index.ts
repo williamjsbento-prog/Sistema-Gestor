@@ -9,7 +9,8 @@
 //  - CORS só para SITE_URL.
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.120.0';
 
-const SITE_URL = Deno.env.get('SITE_URL')!;
+// Endereço do site: variável SITE_URL ou, se não existir, o endereço de produção.
+const SITE_URL = Deno.env.get('SITE_URL') || 'https://sistema-gestor-xu56.vercel.app';
 const cors = {
   'Access-Control-Allow-Origin': SITE_URL,
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
