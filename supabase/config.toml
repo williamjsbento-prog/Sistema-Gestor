@@ -75,3 +75,7 @@ verify_jwt = true
 # Login por empresa + usuário: pública de propósito (é a própria tela de login).
 [functions.entrar]
 verify_jwt = false
+
+# Estúdio Kaizen: ata e ações de reunião com IA (chave ANTHROPIC_API_KEY só no servidor).
+[functions.kaizen-ia]
+verify_jwt = true
