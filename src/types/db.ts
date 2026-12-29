@@ -74,10 +74,29 @@ export interface Iniciativa {
   inicio: ISODate | null; fim: ISODate | null; resultado_esperado: string | null; arquivado: boolean;
 }
 /** Estúdio Kaizen: Ishikawa, 5 Porquês e mapeamento de processos (conteúdo em `dados`). */
+export interface KaizenPasta {
+  id: UUID; empresa_id: UUID; nome: string; descricao: string | null; cor: string; setor_id: UUID | null;
+  criado_por: UUID | null; criado_em: string; exemplo?: boolean;
+}
 export interface Ferramenta {
-  id: UUID; empresa_id: UUID; tipo: 'ishikawa' | 'cinco_porques' | 'processo'; titulo: string; descricao: string | null;
+  id: UUID; empresa_id: UUID; tipo: 'ishikawa' | 'cinco_porques' | 'processo' | 'canvas_dor' | 'quadro' | 'reuniao'; titulo: string; descricao: string | null;
+  /** Pasta do Estúdio Kaizen e sessão compartilhada (0014). */
+  pasta_id: UUID | null; sessao_aberta: boolean;
   dados: Record<string, unknown>; setor_id: UUID | null; responsavel_id: UUID | null; kpi_id: UUID | null;
   iniciativa_id: UUID | null; criado_por: UUID | null; criado_em: string; atualizado_em: string; exemplo?: boolean;
+}
+// ---------- Não Conformidades ----------
+export type OrigemNc = 'processo' | 'produto' | 'cliente' | 'fornecedor' | 'auditoria' | 'seguranca' | 'ambiental' | 'outro';
+export type GravidadeNc = 'baixa' | 'media' | 'alta';
+export type StatusNc = 'aberta' | 'em_tratamento' | 'verificacao' | 'encerrada' | 'cancelada';
+export interface NaoConformidade {
+  id: UUID; empresa_id: UUID; ano: number; numero: number; descricao: string; data_ocorrencia: ISODate;
+  local: string | null; setor_id: UUID | null; origem: OrigemNc; gravidade: GravidadeNc; acao_imediata: string | null;
+  foto_caminho: string | null; foto_nome: string | null; custo: number | null; status: StatusNc;
+  responsavel_id: UUID | null; prazo: ISODate | null; causa: string | null; ferramenta_id: UUID | null;
+  iniciativa_id: UUID | null; eficaz: boolean | null; verificacao: string | null; motivo_cancelamento: string | null;
+  registrado_por: UUID | null; encerrada_por: UUID | null; encerrada_em: string | null;
+  criado_em: string; atualizado_em: string; exemplo?: boolean;
 }
 // ---------- Gestão de Documentos ----------
 export type TipoDocumento = 'procedimento' | 'instrucao' | 'politica' | 'manual' | 'formulario' | 'registro' | 'outro';
@@ -118,6 +137,11 @@ export interface Acao {
   onde: string | null; como: string | null; quanto: number | null;
   responsavel_id: UUID | null; apoio_id: UUID | null; inicio: ISODate | null; fim: ISODate | null;
   conclusao: ISODate | null; pct_conclusao: number; status: AcaoStatus; observacao: string | null; ordem: number;
+  /** Cronograma: tarefa-mãe, duração em dias úteis e marco (0013). */
+  pai_id: UUID | null; duracao_dias: number | null; marco: boolean;
+}
+export interface AcaoDependencia {
+  id: UUID; empresa_id: UUID; acao_id: UUID; antecessora_id: UUID; tipo: 'TI' | 'II' | 'TT' | 'IT'; defasagem_dias: number;
 }
 
 // ---------- Meu espaço ----------
@@ -151,9 +175,9 @@ export interface Tabelas {
   empresas: Empresa; usuarios: Usuario; convites: Convite; setores: Setor; auditoria: Auditoria;
   identidade: Identidade; valores: Valor; perspectivas: Perspectiva; objetivos: Objetivo;
   relacoes_objetivos: RelacaoObjetivo; kpis: Kpi; kpi_lancamentos: KpiLancamento;
-  kpi_analises: KpiAnalise; iniciativas: Iniciativa; iniciativa_kpis: IniciativaKpi; iniciativa_objetivos: IniciativaObjetivo; ferramentas: Ferramenta;
+  kpi_analises: KpiAnalise; iniciativas: Iniciativa; iniciativa_kpis: IniciativaKpi; iniciativa_objetivos: IniciativaObjetivo; ferramentas: Ferramenta; kaizen_pastas: KaizenPasta; nao_conformidades: NaoConformidade;
   documentos: Documento; documento_versoes: DocumentoVersao; documento_aprovacoes: DocumentoAprovacao; documento_leituras: DocumentoLeitura;
-  matriz: Matriz; acoes: Acao;
+  matriz: Matriz; acoes: Acao; acao_dependencias: AcaoDependencia;
   fin_categorias: FinCategoria; fin_lancamentos: FinLancamento; fin_metas: FinMeta; notas: Nota;
   carreira: Carreira; carreira_marcos: CarreiraMarco; carreira_competencias: CarreiraCompetencia;
   carreira_metas: CarreiraMeta;

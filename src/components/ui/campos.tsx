@@ -7,7 +7,8 @@ const estilo = 'w-full rounded-lg border border-borda bg-white px-3 py-2 text-sm
 export function Campo({ rotulo, ajuda, children, obrigatorio }: { rotulo: ReactNode; ajuda?: ReactNode; children: ReactNode; obrigatorio?: boolean }) {
   return (
     <label className="block">
-      <span className="mb-1 flex items-center gap-1 text-sm font-medium text-texto">{rotulo}{obrigatorio && <span className="text-farol-vermelho">*</span>}{ajuda}</span>
+      <span className="mb-1 flex items-center gap-1 text-sm font-medium text-texto">{rotulo}{obrigatorio && <span className="text-farol-vermelho">*</span>}
+        {typeof ajuda === 'string' ? <span className="ml-1 text-xs font-normal text-texto-sec">{ajuda}</span> : ajuda}</span>
       {children}
     </label>
   );

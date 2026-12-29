@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { problemaSenha, SENHA_MINIMO } from '@/lib/seguranca';
 import { store } from '@/store';
-import { Botao, Campo, Entrada, Selecao } from '@/components/ui';
+import { Botao, Campo, Entrada } from '@/components/ui';
 import { codigoDe, empresasLembradas, lembrarEmpresa, loginDe, RE_CODIGO, RE_LOGIN } from '@/lib/identificadores';
 
 export function TelaMarca({ children }: { children: React.ReactNode }) {
@@ -25,9 +25,8 @@ export function TelaMarca({ children }: { children: React.ReactNode }) {
 }
 
 export function Login() {
-  const lembradas = empresasLembradas();
-  const [empresa, setEmpresa] = useState(lembradas[0]?.codigo ?? '');
-  const [outra, setOutra] = useState(!lembradas.length);
+  // Só a última empresa usada NESTE navegador (nunca uma lista de clientes do sistema).
+  const [empresa, setEmpresa] = useState(empresasLembradas()[0]?.nome ?? '');
   const [usuario, setUsuario] = useState('');
   const [senha, setSenha] = useState('');
   const [erro, setErro] = useState('');
@@ -36,9 +35,12 @@ export function Login() {
   const inatividade = (useLocation().state as { motivo?: string } | null)?.motivo === 'inatividade';
 
   const entrar = async (e: FormEvent) => {
-    e.preventDefault(); setErro(''); setEnviando(true);
+    e.preventDefault(); setErro('');
+    const codigo = codigoDe(empresa);
+    if (!RE_CODIGO.test(codigo)) return setErro('Empresa, usuário ou senha incorretos.');
+    setEnviando(true);
     try {
-      await store.entrar({ empresa, usuario, senha });
+      await store.entrar({ empresa: codigo, usuario, senha });
       const [emp] = await store.listar('empresas');
       if (emp) lembrarEmpresa({ codigo: emp.codigo, nome: emp.nome });
       navegar('/');
@@ -51,56 +53,50 @@ export function Login() {
       <form onSubmit={entrar} className="space-y-4">
         {inatividade && <p className="rounded-lg bg-lavanda px-3 py-2 text-sm text-primary">Por segurança, sua sessão foi encerrada após um tempo sem uso.</p>}
         <Campo rotulo="Empresa">
-          {!outra ? (
-            <Selecao value={empresa} onChange={(e) => { if (e.target.value === '__outra') { setOutra(true); setEmpresa(''); } else setEmpresa(e.target.value); }}>
-              {lembradas.map((l) => <option key={l.codigo} value={l.codigo}>{l.nome} ({l.codigo})</option>)}
-              <option value="__outra">Outra empresa…</option>
-            </Selecao>
-          ) : (
-            <Entrada required autoFocus autoComplete="organization" placeholder="Código da empresa (ex.: minha-empresa)" value={empresa}
-              onChange={(e) => setEmpresa(e.target.value.toLowerCase().replace(/\s+/g, '-'))} />
-          )}
+          <Entrada required autoFocus={!empresa} autoComplete="organization" placeholder="Nome da empresa (ex.: Assistência Cidadão)"
+            value={empresa} onChange={(e) => setEmpresa(e.target.value)} />
         </Campo>
-        {outra && lembradas.length > 0 && (
-          <button type="button" className="-mt-2 text-xs text-primary hover:underline" onClick={() => { setOutra(false); setEmpresa(lembradas[0].codigo); }}>Escolher uma empresa salva</button>
-        )}
-        <Campo rotulo="Usuário"><Entrada required autoComplete="username" placeholder="Seu usuário ou e-mail" value={usuario} onChange={(e) => setUsuario(e.target.value)} /></Campo>
+        <Campo rotulo="Usuário"><Entrada required autoFocus={!!empresa} autoComplete="username" placeholder="Seu usuário ou e-mail" value={usuario} onChange={(e) => setUsuario(e.target.value)} /></Campo>
         <Campo rotulo="Senha"><Entrada type="password" required autoComplete="current-password" value={senha} onChange={(e) => setSenha(e.target.value)} /></Campo>
         {erro && <p className="text-sm text-farol-vermelho">{erro}</p>}
-        <Botao type="submit" disabled={enviando || !empresa} className="w-full justify-center">{enviando ? 'Entrando…' : 'Entrar'}</Botao>
+        <Botao type="submit" disabled={enviando || !empresa.trim()} className="w-full justify-center">{enviando ? 'Entrando…' : 'Entrar'}</Botao>
         <div className="flex justify-between text-sm">
           <Link to="/esqueci-senha" className="text-primary hover:underline">Esqueci minha senha</Link>
           <Link to="/criar-conta" className="font-medium text-roxo hover:underline">Cadastrar empresa</Link>
         </div>
-        <p className="text-center text-xs text-texto-sec">O código da empresa é informado pelo administrador. Os dados de cada empresa ficam isolados.</p>
+        <p className="text-center text-xs text-texto-sec">Escreva o nome da empresa como foi cadastrado. Maiúsculas e acentos não fazem diferença.</p>
       </form>
     </TelaMarca>
   );
 }
 
 export function CriarConta() {
-  const [f, setF] = useState({ empresa: '', codigo: '', nome: '', login: '', email: '', senha: '' });
-  const [editou, setEditou] = useState({ codigo: false, login: false });
+  const [f, setF] = useState({ empresa: '', nome: '', login: '', email: '', senha: '' });
+  const [editou, setEditou] = useState({ login: false });
   const [erro, setErro] = useState('');
   const [confirmar, setConfirmar] = useState(false);
   const navegar = useNavigate();
   const criar = async (e: FormEvent) => {
     e.preventDefault(); setErro('');
-    if (!RE_CODIGO.test(f.codigo)) return setErro('Código da empresa: de 3 a 30 letras minúsculas, números ou hífen.');
+    const codigo = codigoDe(f.empresa);
+    if (!RE_CODIGO.test(codigo)) return setErro('Nome da empresa: use ao menos 3 letras ou números.');
     if (!RE_LOGIN.test(f.login)) return setErro('Usuário: letras minúsculas, números, ponto, hífen ou sublinhado.');
     const problema = problemaSenha(f.senha, f.email);
     if (problema) return setErro(problema);
     try {
-      const r = await store.criarConta(f);
-      lembrarEmpresa({ codigo: f.codigo, nome: f.empresa });
+      const r = await store.criarConta({ ...f, codigo });
+      lembrarEmpresa({ codigo, nome: f.empresa });
       if (r === 'confirmar_email') setConfirmar(true); else navegar('/primeiros-passos');
-    } catch (err) { setErro((err as Error).message); }
+    } catch (err) {
+      const m = (err as Error).message;
+      setErro(/código de empresa já está em uso|empresas_codigo/i.test(m) ? 'Já existe uma empresa com esse nome. Use um nome diferente (ex.: com a cidade).' : m);
+    }
   };
   if (confirmar) {
     return (
       <TelaMarca>
         <p className="text-center text-sm">Enviamos um link de confirmação para <b>{f.email}</b>. Abra o e-mail e clique no link para começar a usar o Gestor.</p>
-        <p className="mt-3 text-center text-sm">Para entrar depois: empresa <b>{f.codigo}</b>, usuário <b>{f.login}</b>.</p>
+        <p className="mt-3 text-center text-sm">Para entrar depois: empresa <b>{f.empresa}</b>, usuário <b>{f.login}</b>.</p>
         <p className="mt-4 text-center text-sm"><Link to="/login" className="text-primary hover:underline">Voltar ao login</Link></p>
       </TelaMarca>
     );
@@ -110,11 +106,9 @@ export function CriarConta() {
       <form onSubmit={criar} className="space-y-4">
         <h2 className="text-lg font-semibold">Cadastrar empresa</h2>
         <Campo rotulo="Nome da empresa" obrigatorio>
-          <Entrada required maxLength={200} value={f.empresa} onChange={(e) => setF({ ...f, empresa: e.target.value, codigo: editou.codigo ? f.codigo : codigoDe(e.target.value) })} />
+          <Entrada required maxLength={60} placeholder="Ex.: Assistência Cidadão" value={f.empresa} onChange={(e) => setF({ ...f, empresa: e.target.value })} />
         </Campo>
-        <Campo rotulo="Código da empresa (usado no login)" obrigatorio>
-          <Entrada required maxLength={30} value={f.codigo} onChange={(e) => { setEditou({ ...editou, codigo: true }); setF({ ...f, codigo: codigoDe(e.target.value) || e.target.value.toLowerCase() }); }} />
-        </Campo>
+        <p className="-mt-2 text-xs text-texto-sec">É este nome que a equipe vai digitar para entrar.</p>
         <Campo rotulo="Seu nome" obrigatorio>
           <Entrada required maxLength={200} value={f.nome} onChange={(e) => setF({ ...f, nome: e.target.value, login: editou.login ? f.login : loginDe(e.target.value) })} />
         </Campo>

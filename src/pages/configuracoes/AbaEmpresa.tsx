@@ -5,6 +5,7 @@ import { store } from '@/store';
 import { Botao, Campo, CampoLinha, Cartao, useAviso } from '@/components/ui';
 import { LogoEmpresa } from '@/components/layout/LogoEmpresa';
 import { normalizarImagem, validarArquivoImagem } from '@/lib/imagem';
+import { codigoDe, RE_CODIGO } from '@/lib/identificadores';
 
 export function AbaEmpresa() {
   const { empresa } = useEu();
@@ -37,13 +38,15 @@ export function AbaEmpresa() {
       <Cartao>
         <Campo rotulo="Nome da empresa">
           <CampoLinha className="!border-borda !py-2" valor={empresa.nome}
-            salvar={(v) => store.atualizar('empresas', { id: empresa.id }, { nome: v.trim() || empresa.nome })} />
+            salvar={async (v) => {
+              const nome = v.trim(); const codigo = codigoDe(nome);
+              if (!nome || nome === empresa.nome) return;
+              if (!RE_CODIGO.test(codigo)) throw new Error('Use ao menos 3 letras ou números.');
+              try { await store.atualizar('empresas', { id: empresa.id }, { nome }); }
+              catch (e) { throw new Error(/codigo|unique|duplicate/i.test((e as Error).message) ? 'Já existe uma empresa com esse nome.' : (e as Error).message); }
+            }} />
         </Campo>
-        <Campo rotulo="Código da empresa (usado no login)">
-          <CampoLinha className="!border-borda !py-2" valor={empresa.codigo}
-            salvar={(v) => store.atualizar('empresas', { id: empresa.id }, { codigo: v.trim().toLowerCase() })} />
-        </Campo>
-        <p className="-mt-1 text-xs text-texto-sec">Passe este código para a equipe. Se mudar, avise: o código antigo deixa de funcionar.</p>
+        <p className="-mt-1 text-xs text-texto-sec">A equipe digita este nome para entrar. Se mudar, avise: o nome antigo deixa de funcionar.</p>
       </Cartao>
       <Cartao>
         <p className="mb-3 text-sm font-medium">Logo</p>

@@ -5,6 +5,10 @@ export type Filtro<T extends Tabela> = Partial<Tabelas[T]>;
 /** Dados para criar a empresa (código e login opcionais: o banco gera se faltarem). */
 export interface DadosEmpresaNova { empresa: string; nome: string; codigo?: string; login?: string }
 
+/** Quem está numa sala de trabalho compartilhada. */
+export interface Presente { id: string; nome: string; cor: string }
+export interface Sala { enviar(evento: string, dados: Record<string, unknown>): void; sair(): void }
+
 export interface SessaoAuth {
   userId: string;
   email: string;
@@ -42,11 +46,19 @@ export interface Store {
   rpc<R = unknown>(fn: string, args?: Record<string, unknown>): Promise<R>;
   /** Edge Functions (ex.: 'convidar' envia o e-mail de convite). No modo local não faz nada. */
   funcao(nome: string, corpo: Record<string, unknown>): Promise<void>;
+  /** Edge Function que devolve JSON (ex.: 'kaizen-ia'). No modo local, rejeita. */
+  chamar<R>(nome: string, corpo: Record<string, unknown>): Promise<R>;
+
+  // Tempo real
+  /** Avisa quando outra pessoa grava esta linha (a RLS decide quem recebe). */
+  assinarLinha<T extends Tabela>(t: T, id: string, cb: (linha: Tabelas[T]) => void): () => void;
+  /** Sala "kaizen:<id>": quem está presente e mensagens rápidas (ex.: cursor). */
+  sala(topico: string, eu: Presente, aoMudarPresenca: (p: Presente[]) => void, aoReceber?: (evento: string, dados: Record<string, unknown>, de: string) => void): Sala;
 
   // Arquivos
   enviarArquivo(caminho: string, arquivo: Blob): Promise<string>; // devolve URL pública
   /** Anexo privado de documento (bucket "documentos"): caminho = empresa/documento/arquivo. */
-  enviarAnexo(caminho: string, arquivo: File): Promise<void>;
+  enviarAnexo(caminho: string, arquivo: File, bucket?: 'documentos' | 'evidencias'): Promise<void>;
   /** Link temporário para abrir/baixar um anexo (expira em minutos). */
-  linkAnexo(caminho: string): Promise<string>;
+  linkAnexo(caminho: string, bucket?: 'documentos' | 'evidencias'): Promise<string>;
 }

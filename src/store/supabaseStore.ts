@@ -157,15 +157,43 @@ export function criarSupabaseStore(url: string, chave: string): Store {
         throw new Error('Não foi possível concluir. Tente de novo em instantes.');
       }
     },
+    async chamar(nome, corpo) {
+      const { data, error } = await sb.functions.invoke(nome, { body: corpo });
+      if (error) {
+        let msg = 'Não foi possível concluir. Tente de novo em instantes.';
+        try { const j = await (error as { context?: Response }).context?.json(); if (j?.erro && typeof j.erro === 'string') msg = j.erro.slice(0, 300); } catch { /* corpo não é JSON */ }
+        throw new Error(msg);
+      }
+      return data;
+    },
+    assinarLinha(t, id, cb) {
+      const canal = sb.channel(`linha:${t}:${id}`)
+        .on('postgres_changes' as never, { event: 'UPDATE', schema: 'public', table: t, filter: `id=eq.${id}` }, (p: { new: unknown }) => cb(p.new as never))
+        .subscribe();
+      return () => { void sb.removeChannel(canal); };
+    },
+    sala(topico, eu, aoMudarPresenca, aoReceber) {
+      const canal = sb.channel(topico, { config: { private: true, presence: { key: eu.id }, broadcast: { self: false } } });
+      canal.on('presence', { event: 'sync' }, () => {
+        const estado = canal.presenceState<{ id: string; nome: string; cor: string }>();
+        aoMudarPresenca(Object.values(estado).map((l) => l[0]).filter(Boolean).map(({ id, nome, cor }) => ({ id, nome, cor })));
+      });
+      if (aoReceber) canal.on('broadcast', { event: '*' }, (m) => aoReceber(m.event, (m.payload ?? {}) as Record<string, unknown>, String((m.payload as { de?: string })?.de ?? '')));
+      canal.subscribe((st) => { if (st === 'SUBSCRIBED') void canal.track(eu); });
+      return {
+        enviar(evento, dados) { void canal.send({ type: 'broadcast', event: evento, payload: { ...dados, de: eu.id } }); },
+        sair() { void sb.removeChannel(canal); },
+      };
+    },
     async enviarArquivo(caminho, arquivo) {
       erro((await sb.storage.from('logos').upload(caminho, arquivo, { upsert: true, contentType: 'image/png', cacheControl: '3600' })).error);
       return sb.storage.from('logos').getPublicUrl(caminho).data.publicUrl + `?v=${Date.now()}`;
     },
-    async enviarAnexo(caminho, arquivo) {
-      erro((await sb.storage.from('documentos').upload(caminho, arquivo, { upsert: false, contentType: arquivo.type || undefined })).error);
+    async enviarAnexo(caminho, arquivo, bucket = 'documentos') {
+      erro((await sb.storage.from(bucket).upload(caminho, arquivo, { upsert: false, contentType: arquivo.type || undefined })).error);
     },
-    async linkAnexo(caminho) {
-      const { data, error } = await sb.storage.from('documentos').createSignedUrl(caminho, 300);
+    async linkAnexo(caminho, bucket = 'documentos') {
+      const { data, error } = await sb.storage.from(bucket).createSignedUrl(caminho, 300);
       erro(error);
       return data!.signedUrl;
     },

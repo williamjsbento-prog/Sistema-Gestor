@@ -17,6 +17,8 @@ import { ListaDocumentos } from '@/pages/documentos/ListaDocumentos';
 import { DetalheDocumento } from '@/pages/documentos/DetalheDocumento';
 import { EstudioKaizen } from '@/pages/kaizen/EstudioKaizen';
 import { DetalheFerramenta } from '@/pages/kaizen/DetalheFerramenta';
+import { ListaNc } from '@/pages/nc/ListaNc';
+import { DetalheNc } from '@/pages/nc/DetalheNc';
 import { Configuracoes } from '@/pages/configuracoes/Configuracoes';
 import { Perfil } from '@/pages/perfil/Perfil';
 
@@ -80,6 +82,8 @@ export function App() {
                 <Route path="documentos/:id" element={<DetalheDocumento />} />
                 <Route path="kaizen" element={<EstudioKaizen />} />
                 <Route path="kaizen/:id" element={<DetalheFerramenta />} />
+                <Route path="nao-conformidades" element={<ListaNc />} />
+                <Route path="nao-conformidades/:id" element={<DetalheNc />} />
                 <Route path="configuracoes" element={<Configuracoes />} />
                 <Route path="perfil" element={<Perfil />} />
               </Route>

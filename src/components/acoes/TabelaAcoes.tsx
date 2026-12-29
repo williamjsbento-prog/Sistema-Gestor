@@ -45,7 +45,7 @@ export function TabelaAcoes({ iniciativa, escopo = 'todas', chaveFiltro }: {
         const prazo = statusPrazoAcao(a, hoje);
         return (!b || normal(`${a.o_que} ${i.nome} ${n.pessoa(a.responsavel_id)}`).includes(b))
           && (!f.status || a.status === f.status) && (!f.prazo || prazo === f.prazo)
-          && (!f.responsavel || a.responsavel_id === f.responsavel || a.apoio_id === f.responsavel)
+          && (!f.responsavel || a.responsavel_id === f.responsavel)
           && (!f.iniciativa || a.iniciativa_id === f.iniciativa)
           && (!f.abertas || (a.status !== 'Concluído' && a.status !== 'Cancelado'));
       })

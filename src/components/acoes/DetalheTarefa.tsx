@@ -27,7 +27,7 @@ export function DetalheTarefa({ acao, iniciativa, onFechar }: { acao: Acao | nul
     const patch: Partial<Acao> = {
       por_que: f.por_que || null, inicio: f.inicio || null, fim: f.fim || null, status: f.status, pct_conclusao: Number(f.pct_conclusao ?? 0), observacao: f.observacao || null,
     };
-    if (plena) Object.assign(patch, { o_que: (f.o_que ?? '').trim() || acao!.o_que, responsavel_id: f.responsavel_id || null, apoio_id: f.apoio_id || null });
+    if (plena) Object.assign(patch, { o_que: (f.o_que ?? '').trim() || acao!.o_que, responsavel_id: f.responsavel_id || null });
     if (pro) Object.assign(patch, { onde: f.onde || null, como: f.como || null, quanto: f.quanto === null || f.quanto === undefined || (f.quanto as unknown) === '' ? null : Number(f.quanto) });
     if (patch.status === 'Concluído') patch.pct_conclusao = 100;
     try { await store.atualizar('acoes', { id: acao!.id }, patch); salvo(); onFechar(); }
@@ -45,9 +45,6 @@ export function DetalheTarefa({ acao, iniciativa, onFechar }: { acao: Acao | nul
           <div className="grid gap-3 sm:grid-cols-2">
             <Campo rotulo="Quem? Responsável (Who)">
               <Selecao disabled={!plena} value={f.responsavel_id ?? ''} onChange={set('responsavel_id')}><option value="">—</option>{pessoas.map((u) => <option key={u.id} value={u.id}>{u.nome}</option>)}</Selecao>
-            </Campo>
-            <Campo rotulo="Apoio">
-              <Selecao disabled={!plena} value={f.apoio_id ?? ''} onChange={set('apoio_id')}><option value="">—</option>{pessoas.map((u) => <option key={u.id} value={u.id}>{u.nome}</option>)}</Selecao>
             </Campo>
             <Campo rotulo="Quando? Início (When)"><Entrada type="date" value={f.inicio ?? ''} onChange={set('inicio')} /></Campo>
             <Campo rotulo="Prazo"><Entrada type="date" min={f.inicio ?? undefined} value={f.fim ?? ''} onChange={set('fim')} /></Campo>

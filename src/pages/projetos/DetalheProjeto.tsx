@@ -5,6 +5,7 @@ import { useEu } from '@/auth/AuthProvider';
 import { useTabela } from '@/hooks/useTabela';
 import { useNomes } from '@/hooks/useDadosBase';
 import { Abas, BarraProgresso, Botao, CabecalhoPagina, Cartao, Modal, Selo, useAviso } from '@/components/ui';
+import { Cronograma } from './cronograma/Cronograma';
 import { TabelaAcoes } from '@/components/acoes/TabelaAcoes';
 import { EXPLICACAO_QUADRANTE, type Quadrante } from '@/domain/calc';
 import { podeEditarIniciativa } from '@/domain/permissions';
@@ -31,7 +32,7 @@ function Detalhe({ tipo }: { tipo: TipoModulo }) {
   const { dados: auditoria } = useTabela('auditoria');
   const { dados: kpis } = useTabela('kpis');
   const { dados: lancs } = useTabela('kpi_lancamentos');
-  const [aba, setAba] = useState<'resumo' | 'acoes' | 'kpis' | 'historico'>('resumo');
+  const [aba, setAba] = useState<'resumo' | 'acoes' | 'cronograma' | 'kpis' | 'historico'>('resumo');
   const [modoTarefas, setModoTarefas] = useState<'lista' | 'quadro'>(tipo === 'plano' ? 'quadro' : 'lista');
   const [editando, setEditando] = useState(false);
   const [excluindo, setExcluindo] = useState(false);
@@ -79,7 +80,7 @@ function Detalhe({ tipo }: { tipo: TipoModulo }) {
       <Link to={`${cfg.rota}?vista=lista`} className="mb-2 inline-flex items-center gap-1 text-sm text-texto-sec hover:text-primary"><ArrowLeft size={14} /> {cfg.titulo}</Link>
       <CabecalhoPagina
         titulo={<span><span className="text-texto-sec">{p.codigo}</span> {p.nome}{p.arquivado && <span className="ml-2 align-middle text-xs font-normal text-texto-sec">(arquivado)</span>}</span>}
-        subtitulo={`${n.setor(p.setor_id)?.nome ?? 'Sem setor'} · ${n.pessoa(p.responsavel_id)}${p.apoio_id ? ` + ${n.pessoa(p.apoio_id)}` : ''}`}
+        subtitulo={`${n.setor(p.setor_id)?.nome ?? 'Sem setor'} · ${n.pessoa(p.responsavel_id)}`}
         menu={menu} acao={pode && <Botao variante="secundario" onClick={() => setEditando(true)}><Pencil size={15} /> Editar</Botao>} />
 
       <Cartao className="mb-5 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
@@ -92,6 +93,7 @@ function Detalhe({ tipo }: { tipo: TipoModulo }) {
 
       <Abas ativa={aba} onChange={setAba} abas={[
         { id: 'resumo', rotulo: 'Resumo' }, { id: 'acoes', rotulo: `${cfg.tarefas} (${l.acoes.length})` },
+        { id: 'cronograma', rotulo: 'Cronograma' },
         { id: 'kpis', rotulo: `KPIs (${l.kpis.length})` },
         ...(eu.perfil === 'admin' ? [{ id: 'historico' as const, rotulo: 'Histórico' }] : []),
       ]} />
@@ -154,6 +156,7 @@ function Detalhe({ tipo }: { tipo: TipoModulo }) {
           {modoTarefas === 'quadro' ? <QuadroTarefas iniciativa={p} /> : <TabelaAcoes iniciativa={p} chaveFiltro={`${tipo}:${p.id}`} />}
         </>
       )}
+      {aba === 'cronograma' && <Cronograma iniciativa={p} />}
       {aba === 'kpis' && (
         <div className="space-y-4">
           {!l.kpis.length && <Cartao><p className="text-sm text-texto-sec">Ligue KPIs pelo botão “Editar” para acompanhar se {cfg.artigo} {cfg.singular} está movendo os indicadores.</p></Cartao>}

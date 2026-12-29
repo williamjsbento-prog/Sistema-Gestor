@@ -3,6 +3,7 @@
  * Tudo é marcado com exemplo = true para "Apagar dados de exemplo" remover sem tocar nos dados reais.
  * Usa só a camada `store`, então funciona no Supabase (como Administrador) e no modo demonstração.
  */
+import { fimPorDuracao, montarArvore, proximoUtil, reprogramar, resumoMae, type Dep } from '@/domain/cronograma';
 import { store } from '@/store';
 import { hojeISO, quadrante } from '@/domain/calc';
 import type { AcaoStatus, NivelAB, Usuario } from '@/types/db';
@@ -143,7 +144,51 @@ export async function carregarDadosExemplo() {
     await store.inserir('iniciativa_objetivos', { iniciativa_id: ini.id, objetivo_id: objetivos[i % objetivos.length] });
     if (i % 3 === 0) await store.inserir('iniciativa_objetivos', { iniciativa_id: ini.id, objetivo_id: objetivos[(i + 3) % objetivos.length] });
     await store.inserir('matriz', { iniciativa_id: ini.id, impacto, esforco, quadrante: quadrante(impacto, esforco) });
-    await criarAcoes(ini.id, Array.from({ length: n }, (_, k) => `Etapa ${k + 1} do projeto`), i + 3, pessoa, hoje);
+    if (nome === 'Implantação de ERP') await criarCronogramaErp(ini.id, ini.inicio!, pessoa, hoje);
+    else await criarAcoes(ini.id, Array.from({ length: n }, (_, k) => `Etapa ${k + 1} do projeto`), i + 3, pessoa, hoje);
+  }
+}
+
+/** Cronograma completo (estilo ProjectLibre): fases, subtarefas, marcos e antecessoras. */
+const ERP: [nivel: number, nome: string, dias: number, antecessoras: number[]][] = [
+  [0, 'Planejamento', 0, []],
+  [1, 'Levantar processos atuais', 8, []],
+  [1, 'Escolher fornecedor', 10, [2]],
+  [1, 'Contrato assinado', 0, [3]],
+  [0, 'Implantação', 0, []],
+  [1, 'Parametrizar módulos', 15, [4]],
+  [1, 'Migrar cadastros', 8, [4]],
+  [1, 'Integrar com o financeiro', 6, [6]],
+  [0, 'Entrada em produção', 0, []],
+  [1, 'Treinar usuários', 5, [6]],
+  [1, 'Teste integrado', 4, [7, 8]],
+  [1, 'Virada (go-live)', 0, [10, 11]],
+];
+async function criarCronogramaErp(iniciativaId: string, inicio: string, pessoa: (i: number) => string, hoje: string) {
+  const ids: string[] = []; const pais: string[] = [];
+  for (const [i, [nivel, o_que, dias]] of ERP.entries()) {
+    const t = await store.inserir('acoes', {
+      iniciativa_id: iniciativaId, o_que, pai_id: nivel ? pais[pais.length - 1] : null, ordem: i,
+      duracao_dias: dias, marco: nivel > 0 && dias === 0, responsavel_id: nivel ? pessoa(i) : null,
+      inicio: proximoUtil(inicio), fim: fimPorDuracao(inicio, dias),
+    });
+    ids.push(t.id); if (!nivel) pais.push(t.id);
+  }
+  const deps: Dep[] = ERP.flatMap(([, , , ants], i) => ants.map((a) => ({ acao_id: ids[i], antecessora_id: ids[a - 1], tipo: 'TI' as const, defasagem_dias: 0 })));
+  for (const d of deps) await store.inserir('acao_dependencias', d);
+  const agora = await store.listar('acoes', { iniciativa_id: iniciativaId });
+  const mov = reprogramar(agora, deps, inicio);
+  const final = agora.map((a) => ({ ...a, ...(mov.get(a.id) ?? {}) }));
+  for (const a of final) {
+    if (!a.pai_id) continue; // tarefa-mãe: abaixo, pelo resumo das filhas
+    const [status, pct_conclusao]: [AcaoStatus, number] = a.fim! < hoje ? ['Concluído', 100] : a.inicio! <= hoje ? ['Em Andamento', 40] : ['Não Iniciado', 0];
+    Object.assign(a, { status, pct_conclusao });
+    await store.atualizar('acoes', { id: a.id }, { inicio: a.inicio, fim: a.fim, status, pct_conclusao });
+  }
+  const arv = montarArvore(final); const por = new Map(arv.map((n) => [n.t.id, n]));
+  for (const n of arv.filter((x) => x.mae)) {
+    const r = resumoMae(n.t.id, por);
+    await store.atualizar('acoes', { id: n.t.id }, { inicio: r.inicio, fim: r.fim, pct_conclusao: r.pct, status: r.pct >= 100 ? 'Concluído' : r.pct > 0 ? 'Em Andamento' : 'Não Iniciado' });
   }
 }
 

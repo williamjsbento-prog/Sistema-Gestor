@@ -50,9 +50,15 @@ const DEFAULTS: { [K in Tabela]?: () => Partial<Tabelas[K]> } = {
   kpis: () => ({ referencia: 'Maior Melhor', tipo: 'Resultado', unidade: '%', periodicidade: 'Mensal', tolerancia_amarelo: 10 }),
   iniciativas: () => ({ prioridade: 'Média', report_gestao: false, status_manual: null, atualizado_em: new Date().toISOString(),
     inicio: null, fim: null, resultado_esperado: null, arquivado: false }),
-  acoes: () => ({ pct_conclusao: 0, status: 'Não Iniciado', ordem: 0 }),
-  ferramentas: () => ({ descricao: null, dados: {}, setor_id: null, responsavel_id: null, kpi_id: null, iniciativa_id: null, criado_em: new Date().toISOString(), atualizado_em: new Date().toISOString() }),
+  acoes: () => ({ pct_conclusao: 0, status: 'Não Iniciado', ordem: 0, pai_id: null, duracao_dias: null, marco: false }),
+  acao_dependencias: () => ({ tipo: 'TI', defasagem_dias: 0 }),
+  kaizen_pastas: () => ({ descricao: null, cor: '#3B5BDB', setor_id: null, criado_em: new Date().toISOString() }),
+  ferramentas: () => ({ pasta_id: null, sessao_aberta: false, descricao: null, dados: {}, setor_id: null, responsavel_id: null, kpi_id: null, iniciativa_id: null, criado_em: new Date().toISOString(), atualizado_em: new Date().toISOString() }),
   kpi_analises: () => ({ status: 'Não Iniciado' }),
+  nao_conformidades: () => ({ data_ocorrencia: hojeISO(), local: null, setor_id: null, origem: 'processo', gravidade: 'media', acao_imediata: null,
+    foto_caminho: null, foto_nome: null, custo: null, responsavel_id: null, prazo: null, causa: null, ferramenta_id: null, iniciativa_id: null,
+    eficaz: null, verificacao: null, motivo_cancelamento: null, encerrada_por: null, encerrada_em: null,
+    criado_em: new Date().toISOString(), atualizado_em: new Date().toISOString() }),
   setores: () => ({ pai_id: null, cor: '#3B5BDB' }),
   documentos: () => ({ status: 'rascunho', versao_vigente_id: null, setor_id: null, responsavel_id: null, periodicidade_meses: 12,
     proxima_revisao: null, criado_em: new Date().toISOString(), atualizado_em: new Date().toISOString() }),
@@ -125,7 +131,22 @@ export function criarLocalStore(): Store {
       criarCategorias(b, nu.id);
     }
     if (t === 'acoes') tocarIniciativa(b, (nova as Tabelas['acoes']).iniciativa_id);
-    if (t === 'ferramentas') (nova as Tabelas['ferramentas']).criado_por = u?.id ?? null;
+    if (t === 'ferramentas') Object.assign(nova as object, { criado_por: u?.id ?? null, sessao_aberta: false });
+    if (t === 'kaizen_pastas') (nova as Tabelas['kaizen_pastas']).criado_por = u?.id ?? null;
+    if (t === 'nao_conformidades') { // como trg_nc_carimbo
+      const n = nova as Tabelas['nao_conformidades'];
+      n.ano = Number(n.data_ocorrencia.slice(0, 4)); n.status = 'aberta'; n.registrado_por = u?.id ?? null;
+      n.numero = 1 + Math.max(0, ...(b.nao_conformidades ?? []).filter((x) => x !== n && x.empresa_id === n.empresa_id && x.ano === n.ano).map((x) => x.numero));
+    }
+    if (t === 'acao_dependencias') { // como trg_dependencias_validas
+      const d = nova as Tabelas['acao_dependencias']; const acs = b.acoes ?? [];
+      const ini = (id: string) => acs.find((x) => x.id === id)?.iniciativa_id;
+      const desfaz = (m: string) => { (b.acao_dependencias as unknown[]).pop(); throw new Error(m); };
+      if (!ini(d.acao_id) || ini(d.acao_id) !== ini(d.antecessora_id)) desfaz('A antecessora precisa ser do mesmo projeto.');
+      const antes = (id: string, vistos = new Set<string>()): boolean => (b.acao_dependencias ?? []).some((x) => x !== d && x.acao_id === id
+        && !vistos.has(x.antecessora_id) && (vistos.add(x.antecessora_id), x.antecessora_id === d.acao_id || antes(x.antecessora_id, vistos)));
+      if (d.acao_id === d.antecessora_id || antes(d.antecessora_id)) desfaz('Essa ligação cria um ciclo entre as tarefas.');
+    }
     if (t === 'documento_leituras') (nova as Tabelas['documento_leituras']).usuario_id = u?.id ?? '';
     if (t === 'documentos') {
       const d = nova as Tabelas['documentos'];
@@ -163,6 +184,14 @@ export function criarLocalStore(): Store {
       const ids = new Set((b.setores ?? []).map((x) => x.id));
       b.setores = (b.setores ?? []).filter((x) => !x.pai_id || ids.has(x.pai_id));
     }
+    for (let i = 0; i < 7; i++) { // subtarefas e ligações somem com a tarefa (ON DELETE CASCADE)
+      const ids = new Set((b.acoes ?? []).map((x) => x.id));
+      b.acoes = (b.acoes ?? []).filter((x) => !x.pai_id || ids.has(x.pai_id));
+    }
+    const acs = new Set((b.acoes ?? []).map((x) => x.id));
+    b.acao_dependencias = (b.acao_dependencias ?? []).filter((d) => acs.has(d.acao_id) && acs.has(d.antecessora_id));
+    const pastas = new Set((b.kaizen_pastas ?? []).map((x) => x.id));
+    for (const f of b.ferramentas ?? []) if (f.pasta_id && !pastas.has(f.pasta_id)) f.pasta_id = null;
     const docs = new Set((b.documentos ?? []).map((d) => d.id));
     b.documento_versoes = (b.documento_versoes ?? []).filter((v) => docs.has(v.documento_id));
     const vers = new Set(b.documento_versoes.map((v) => v.id));
@@ -267,9 +296,10 @@ export function criarLocalStore(): Store {
       const contas = ler<Conta[]>(K_CONTAS, []);
       if (contas.some((c) => c.email.toLowerCase() === email.toLowerCase())) throw new Error('Este e-mail já tem conta.');
       const b = banco(); migrar(b);
-      const cod = codigo ? codigoDe(codigo) : codigoLivre(b, empresa);
-      if (!RE_CODIGO.test(cod)) throw new Error('Código da empresa: de 3 a 30 letras, números ou hífen.');
-      if ((b.empresas ?? []).some((e) => e.codigo === cod)) throw new Error('Este código de empresa já está em uso. Escolha outro.');
+      void codigo; // o código segue sempre o nome (como no banco)
+      const cod = codigoDe(empresa);
+      if (!RE_CODIGO.test(cod)) throw new Error('Nome da empresa: use ao menos 3 letras ou números.');
+      if ((b.empresas ?? []).some((e) => e.codigo === cod)) throw new Error('Já existe uma empresa com esse nome. Use um nome diferente (ex.: com a cidade).');
       const lg = login ? login.trim().toLowerCase() : loginDe(email);
       if (!RE_LOGIN.test(lg)) throw new Error('Usuário: letras minúsculas, números, ponto, hífen ou sublinhado.');
       const userId = crypto.randomUUID();
@@ -313,6 +343,20 @@ export function criarLocalStore(): Store {
           tocarIniciativa(b, (l as Tabelas['acoes']).iniciativa_id);
         }
         if (t === 'notas') (l as Tabelas['notas']).atualizado_em = new Date().toISOString();
+        if (t === 'empresas') { // como o gatilho do banco: o código segue o nome e não pode repetir
+          const e = l as Tabelas['empresas']; e.codigo = codigoDe(e.nome);
+          if ((b.empresas ?? []).some((o) => o.id !== e.id && o.codigo === e.codigo)) { Object.assign(e, velha); throw new Error('Já existe uma empresa com esse nome.'); }
+        }
+        if (t === 'nao_conformidades') {
+          const n = l as Tabelas['nao_conformidades'], v = velha as Tabelas['nao_conformidades'];
+          Object.assign(n, { numero: v.numero, ano: v.ano, registrado_por: v.registrado_por, atualizado_em: new Date().toISOString() });
+          if (n.status !== v.status) {
+            if (n.status === 'encerrada' && n.eficaz == null) { Object.assign(n, v); throw new Error('Para encerrar, informe se a ação foi eficaz.'); }
+            if (n.status === 'cancelada' && !n.motivo_cancelamento?.trim()) { Object.assign(n, v); throw new Error('Informe o motivo do cancelamento.'); }
+            const fim = n.status === 'encerrada' || n.status === 'cancelada';
+            n.encerrada_em = fim ? new Date().toISOString() : null; n.encerrada_por = fim ? eu()?.id ?? null : null;
+          }
+        }
         if (t === 'ferramentas') (l as Tabelas['ferramentas']).atualizado_em = new Date().toISOString();
         if (t === 'documentos') { const d = l as Tabelas['documentos']; Object.assign(d, { status: (velha as Tabelas['documentos']).status }); d.codigo = d.codigo.toUpperCase(); }
         if (t === 'documento_versoes') {
@@ -378,8 +422,41 @@ export function criarLocalStore(): Store {
     },
 
     async funcao() { /* sem e-mail no modo demonstração */ },
+    async chamar() { throw new Error('A IA não está disponível no modo demonstração.'); },
+    assinarLinha(t, id, cb) {
+      // Outras abas do mesmo navegador fazem o papel das outras pessoas.
+      const ouvir = (e: StorageEvent) => {
+        if (e.key !== K_BANCO || !e.newValue) return;
+        const l = ((JSON.parse(e.newValue) as Banco)[t] as { id: string }[] | undefined)?.find((x) => x.id === id);
+        if (l) { cb(l as never); avisarMudanca(t); }
+      };
+      window.addEventListener('storage', ouvir);
+      return () => window.removeEventListener('storage', ouvir);
+    },
+    sala(topico, eu, aoMudarPresenca, aoReceber) {
+      const bc = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel(`gestor:${topico}`);
+      const vistos = new Map<string, { p: { id: string; nome: string; cor: string }; em: number }>([[eu.id, { p: eu, em: Date.now() }]]);
+      const publicar = () => aoMudarPresenca([...vistos.values()].map((v) => v.p));
+      const pulso = () => bc?.postMessage({ tipo: 'aqui', p: eu });
+      bc?.addEventListener('message', (m) => {
+        const d = m.data as { tipo: string; p?: { id: string; nome: string; cor: string }; evento?: string; dados?: Record<string, unknown>; de?: string };
+        if (d.tipo === 'aqui' && d.p) { const novo = !vistos.has(d.p.id); vistos.set(d.p.id, { p: d.p, em: Date.now() }); if (novo) { publicar(); pulso(); } }
+        if (d.tipo === 'saiu' && d.p) { vistos.delete(d.p.id); publicar(); }
+        if (d.tipo === 'msg' && d.evento && aoReceber) aoReceber(d.evento, d.dados ?? {}, d.de ?? '');
+      });
+      const t = setInterval(() => {
+        pulso(); const agora = Date.now(); let mudou = false;
+        for (const [k, v] of vistos) if (k !== eu.id && agora - v.em > 8000) { vistos.delete(k); mudou = true; }
+        if (mudou) publicar();
+      }, 3000);
+      pulso(); publicar();
+      return {
+        enviar(evento, dados) { bc?.postMessage({ tipo: 'msg', evento, dados, de: eu.id }); },
+        sair() { clearInterval(t); bc?.postMessage({ tipo: 'saiu', p: eu }); bc?.close(); },
+      };
+    },
 
-    async enviarAnexo(caminho, arquivo) {
+    async enviarAnexo(caminho, arquivo, _bucket) {
       if (arquivo.size > 2 * 1024 * 1024) throw new Error('No modo demonstração o anexo pode ter até 2 MB.');
       const url = await new Promise<string>((ok, falha) => {
         const r = new FileReader(); r.onload = () => ok(String(r.result)); r.onerror = falha; r.readAsDataURL(arquivo);

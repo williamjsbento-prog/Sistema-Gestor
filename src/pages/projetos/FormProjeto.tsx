@@ -34,7 +34,7 @@ export function FormProjeto({ aberto, onFechar, projeto, onCriado }: Props) {
   const vazio = () => ({
     codigo: projeto?.codigo ?? proximoCodigo(inis.map((i) => i.codigo), cfg.prefixo),
     nome: projeto?.nome ?? '', setor_id: projeto?.setor_id ?? (eu.perfil === 'gestor' ? eu.setor_id ?? '' : ''),
-    responsavel_id: projeto?.responsavel_id ?? eu.id, apoio_id: projeto?.apoio_id ?? '',
+    responsavel_id: projeto?.responsavel_id ?? eu.id,
     inicio: projeto?.inicio ?? '', fim: projeto?.fim ?? '',
     objetivo_problema: projeto?.objetivo_problema ?? '', resultado_esperado: projeto?.resultado_esperado ?? '',
     impacto: (m?.impacto ?? '') as NivelAB | '', esforco: (m?.esforco ?? '') as NivelAB | '',
@@ -59,7 +59,7 @@ export function FormProjeto({ aberto, onFechar, projeto, onCriado }: Props) {
     try {
       const dados: Partial<Iniciativa> = {
         codigo: f.codigo.trim(), nome: f.nome.trim(), setor_id: f.setor_id || null, responsavel_id: f.responsavel_id || null,
-        apoio_id: f.apoio_id || null, inicio: f.inicio || null, fim: f.fim || null,
+        inicio: f.inicio || null, fim: f.fim || null,
         objetivo_problema: f.objetivo_problema.trim() || null, resultado_esperado: f.resultado_esperado.trim() || null,
         prioridade, report_gestao: f.report_gestao, observacoes: f.observacoes.trim() || null,
       };
@@ -102,11 +102,6 @@ export function FormProjeto({ aberto, onFechar, projeto, onCriado }: Props) {
           </Campo>
           <Campo rotulo="Responsável">
             <Selecao value={f.responsavel_id} onChange={(e) => setF({ ...f, responsavel_id: e.target.value })}>
-              <option value="">—</option>{n.usuarios.filter((u) => u.ativo).map((u) => <option key={u.id} value={u.id}>{u.nome}</option>)}
-            </Selecao>
-          </Campo>
-          <Campo rotulo="Apoio">
-            <Selecao value={f.apoio_id} onChange={(e) => setF({ ...f, apoio_id: e.target.value })}>
               <option value="">—</option>{n.usuarios.filter((u) => u.ativo).map((u) => <option key={u.id} value={u.id}>{u.nome}</option>)}
             </Selecao>
           </Campo>

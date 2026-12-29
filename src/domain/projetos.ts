@@ -7,7 +7,13 @@ import {
   acoesValidas, diasEntre, inicioIniciativa, pctConclusao, statusPrazoAcao, terminoIniciativa, type Farol, type Quadrante,
 } from './calc';
 
-type AcaoP = Pick<Acao, 'status' | 'pct_conclusao' | 'fim' | 'inicio'>;
+type AcaoP = Pick<Acao, 'status' | 'pct_conclusao' | 'fim' | 'inicio'> & { id?: string; pai_id?: string | null };
+
+/** Tarefas-mãe do cronograma só agrupam: as contas usam as tarefas que se executam. */
+export function semMaes<T extends AcaoP>(acoes: T[]): T[] {
+  const maes = new Set(acoes.map((a) => a.pai_id).filter(Boolean));
+  return maes.size ? acoes.filter((a) => !a.id || !maes.has(a.id)) : acoes;
+}
 type IniP = Pick<Iniciativa, 'status_manual' | 'inicio' | 'fim'>;
 
 // ---------- Etapa (colunas do Kanban) ----------
@@ -66,7 +72,8 @@ export interface ResumoProjeto {
   pct: number; etapa: Etapa; prazo: PrazoProjeto; inicio: string | null; fim: string | null;
   nAcoes: number; concluidas: number; atrasadas: number; pctTempo: number | null;
 }
-export function resumoProjeto(ini: IniP, acoes: AcaoP[], hoje: string): ResumoProjeto {
+export function resumoProjeto(ini: IniP, todas: AcaoP[], hoje: string): ResumoProjeto {
+  const acoes = semMaes(todas);
   const v = acoesValidas(acoes);
   const { inicio, fim } = periodoProjeto(ini, acoes);
   return {

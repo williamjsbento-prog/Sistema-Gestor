@@ -19,7 +19,7 @@ export function MeuTrabalho() {
   const hoje = hojeISO();
   const mes = hoje.slice(0, 7);
 
-  const minhas = acoes.filter((a) => (a.responsavel_id === eu.id || a.apoio_id === eu.id) && a.status !== 'Cancelado');
+  const minhas = acoes.filter((a) => a.responsavel_id === eu.id && a.status !== 'Cancelado');
   const pendentes = minhas.filter((a) => a.status !== 'Concluído');
   const concluidas = minhas.filter((a) => a.status === 'Concluído');
   const grupos = useMemo(() => ({
@@ -32,7 +32,7 @@ export function MeuTrabalho() {
   const origem = (a: Acao) => inis.find((i) => i.id === a.iniciativa_id);
   const concluir = (a: Acao) => store.atualizar('acoes', { id: a.id }, { status: 'Concluído' }).then(salvo).catch((e) => erro(e.message));
 
-  const meusProjetos = inis.filter((i) => i.responsavel_id === eu.id || i.apoio_id === eu.id || minhas.some((a) => a.iniciativa_id === i.id));
+  const meusProjetos = inis.filter((i) => i.responsavel_id === eu.id || minhas.some((a) => a.iniciativa_id === i.id));
 
   const Linha = ({ a }: { a: Acao }) => {
     const o = origem(a);
@@ -60,7 +60,7 @@ export function MeuTrabalho() {
       </div>
       <Cartao>
         <p className="mb-3 font-semibold">Minhas ações</p>
-        {!pendentes.length && <p className="text-sm text-texto-sec">Nenhuma ação pendente. Quando alguém colocar você como responsável ou apoio, ela aparece aqui.</p>}
+        {!pendentes.length && <p className="text-sm text-texto-sec">Nenhuma ação pendente. Quando alguém colocar você como responsável, ela aparece aqui.</p>}
         <Grupo titulo="Atrasadas" itens={grupos.atrasadas} />
         <Grupo titulo="Hoje e esta semana" itens={grupos.semana} />
         <Grupo titulo="Próximas" itens={grupos.proximas} />
@@ -82,7 +82,7 @@ export function MeuTrabalho() {
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {meusProjetos.map((i) => {
               const r = resumoIniciativa(i, acoes.filter((a) => a.iniciativa_id === i.id), hoje);
-              const papel = i.responsavel_id === eu.id ? 'Responsável' : i.apoio_id === eu.id ? 'Apoio' : 'Executa ações';
+              const papel = i.responsavel_id === eu.id ? 'Responsável' : 'Executa ações';
               return (
                 <Link key={i.id} to={`/${i.tipo === 'plano' ? 'planos' : 'projetos'}/${i.id}`}>
                   <Cartao className="h-full hover:border-primary">

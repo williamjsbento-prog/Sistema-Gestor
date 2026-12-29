@@ -30,7 +30,7 @@ export function TabelaProjetos({ onEditar }: { onEditar: (p: Iniciativa) => void
     const b = normal(f.busca);
     const filtradas = todas.filter(({ p, r, objetivos }) =>
       (!b || normal(`${p.codigo} ${p.nome} ${n.pessoa(p.responsavel_id)}`).includes(b))
-      && (!f.setor || p.setor_id === f.setor) && (!f.responsavel || p.responsavel_id === f.responsavel || p.apoio_id === f.responsavel)
+      && (!f.setor || p.setor_id === f.setor) && (!f.responsavel || p.responsavel_id === f.responsavel)
       && (!f.etapa || r.etapa === f.etapa) && (!f.prazo || r.prazo === f.prazo) && (!f.prioridade || p.prioridade === f.prioridade)
       && (!f.objetivo || objetivos.includes(f.objetivo)) && (!f.report || p.report_gestao) && (f.arquivados ? p.arquivado : true));
     const chave = (l: LinhaProjeto): string | number => ({
@@ -58,8 +58,8 @@ export function TabelaProjetos({ onEditar }: { onEditar: (p: Iniciativa) => void
   }
 
   const exportar = () => exportarExcel(`${cfg.singular}s.xlsx`,
-    ['Código', cfg.singular === 'plano' ? 'Plano' : 'Projeto', 'Setor', 'Responsável', 'Apoio', 'Início', 'Término', '% conclusão', 'Etapa', 'Prazo', 'Prioridade', 'Quadrante', 'Ações', 'Atrasadas', 'Objetivos estratégicos', 'Objetivo do projeto', 'Resultado esperado'],
-    linhas.map(({ p, r, m, objetivos }) => [p.codigo, p.nome, n.setor(p.setor_id)?.nome ?? '', n.pessoa(p.responsavel_id), p.apoio_id ? n.pessoa(p.apoio_id) : '',
+    ['Código', cfg.singular === 'plano' ? 'Plano' : 'Projeto', 'Setor', 'Responsável', 'Início', 'Término', '% conclusão', 'Etapa', 'Prazo', 'Prioridade', 'Quadrante', 'Ações', 'Atrasadas', 'Objetivos estratégicos', 'Objetivo do projeto', 'Resultado esperado'],
+    linhas.map(({ p, r, m, objetivos }) => [p.codigo, p.nome, n.setor(p.setor_id)?.nome ?? '', n.pessoa(p.responsavel_id),
       fmtData(r.inicio), fmtData(r.fim), r.pct, r.etapa, r.prazo, p.prioridade, m?.quadrante ?? '', r.nAcoes, r.atrasadas,
       objetivos.map(n.objetivo).join('; '), p.objetivo_problema ?? '', p.resultado_esperado ?? '']))
     .catch((e) => erro(textoErro(e)));
