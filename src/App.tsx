@@ -20,6 +20,14 @@ import { DetalheFerramenta } from '@/pages/kaizen/DetalheFerramenta';
 import { ListaNc } from '@/pages/nc/ListaNc';
 import { DetalheNc } from '@/pages/nc/DetalheNc';
 import { Configuracoes } from '@/pages/configuracoes/Configuracoes';
+import { Organograma } from '@/pages/organograma/Organograma';
+import { Carteira } from '@/pages/consultoria/Carteira';
+import { ClienteConsultoria } from '@/pages/consultoria/ClienteConsultoria';
+import { DetalheCliente } from '@/pages/consultoria/DetalheCliente';
+import { Financas } from '@/pages/financas/Financas';
+import { RH } from '@/pages/rh/RH';
+import { Inicio } from '@/pages/inicio/Inicio';
+import { useEu } from '@/auth/AuthProvider';
 import { Perfil } from '@/pages/perfil/Perfil';
 
 /** Toda rota exige login; sessão expirada volta ao login. */
@@ -68,7 +76,8 @@ export function App() {
             <Route element={<ExigeLogin />}>
               <Route path="/primeiros-passos" element={<PrimeirosPassos />} />
               <Route element={<AppLayout />}>
-                <Route index element={<MeuEspaco />} />
+                <Route index element={<Inicio />} />
+                <Route path="meu-espaco" element={<MeuEspaco />} />
                 <Route path="painel" element={<Painel />} />
                 <Route path="estrategia" element={<Estrategia />} />
                 <Route path="kpis" element={<ListaKpis />} />
@@ -84,6 +93,11 @@ export function App() {
                 <Route path="kaizen/:id" element={<DetalheFerramenta />} />
                 <Route path="nao-conformidades" element={<ListaNc />} />
                 <Route path="nao-conformidades/:id" element={<DetalheNc />} />
+                <Route path="organograma" element={<Organograma />} />
+                <Route path="financas" element={<Financas />} />
+                <Route path="rh" element={<RH />} />
+                <Route path="consultoria" element={<ConsultoriaInicio />} />
+                <Route path="consultoria/:id" element={<DetalheCliente />} />
                 <Route path="configuracoes" element={<Configuracoes />} />
                 <Route path="perfil" element={<Perfil />} />
               </Route>
@@ -94,4 +108,10 @@ export function App() {
       </AuthProvider>
     </AvisosProvider>
   );
+}
+
+/** A S.I. vê a carteira; o cliente vê o acompanhamento da consultoria dele. */
+function ConsultoriaInicio() {
+  const { empresa } = useEu();
+  return empresa.consultoria ? <Carteira /> : <ClienteConsultoria />;
 }

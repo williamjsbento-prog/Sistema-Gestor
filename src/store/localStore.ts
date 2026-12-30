@@ -52,6 +52,10 @@ const DEFAULTS: { [K in Tabela]?: () => Partial<Tabelas[K]> } = {
     inicio: null, fim: null, resultado_esperado: null, arquivado: false }),
   acoes: () => ({ pct_conclusao: 0, status: 'Não Iniciado', ordem: 0, pai_id: null, duracao_dias: null, marco: false }),
   acao_dependencias: () => ({ tipo: 'TI', defasagem_dias: 0 }),
+  projeto_entregas: () => ({ status: 'prevista', ordem: 0, data_prevista: null, data_entrega: null, responsavel_id: null, evidencia: null }),
+  projeto_itens: () => ({ quebrada: false, ordem: 0 }),
+  projeto_riscos: () => ({ probabilidade: 'media', impacto: 'medio', resposta: 'mitigar', acao: null, responsavel_id: null, status: 'aberto' }),
+  projeto_custos: () => ({ categoria: 'Outros', data: new Date().toISOString().slice(0, 10) }),
   kaizen_pastas: () => ({ descricao: null, cor: '#3B5BDB', setor_id: null, criado_em: new Date().toISOString() }),
   ferramentas: () => ({ pasta_id: null, sessao_aberta: false, descricao: null, dados: {}, setor_id: null, responsavel_id: null, kpi_id: null, iniciativa_id: null, criado_em: new Date().toISOString(), atualizado_em: new Date().toISOString() }),
   kpi_analises: () => ({ status: 'Não Iniciado' }),
@@ -60,8 +64,36 @@ const DEFAULTS: { [K in Tabela]?: () => Partial<Tabelas[K]> } = {
     eficaz: null, verificacao: null, motivo_cancelamento: null, encerrada_por: null, encerrada_em: null,
     criado_em: new Date().toISOString(), atualizado_em: new Date().toISOString() }),
   setores: () => ({ pai_id: null, cor: '#3B5BDB' }),
+  consultoria_clientes: () => ({ cnpj: null, segmento: null, colaboradores: null, contato_nome: null, contato_email: null, contato_telefone: null,
+    consultor_id: null, apoio_id: null, status: 'ativo', inicio: null, criado_em: new Date().toISOString(), vinculo_status: 'sem', vinculo_codigo: null,
+    vinculo_expira: null, cliente_empresa_id: null, vinculo_aprovado_em: null, vinculo_aprovado_por: null, vinculo_revogado_em: null,
+    consultora_nome: null, consultor_nome: null, apoio_nome: null }),
+  consultoria_diagnosticos: () => ({ tipo: 'inicial', data: hojeISO(), status: 'em_andamento', pesos: {}, swot: {}, canvas_dor: {}, dor_principal: null, sucesso_6m: null,
+    ja_tentaram: null, dispostos_mudar: null, criado_em: new Date().toISOString() }),
+  consultoria_respostas: () => ({ evidencia: null }),
+  consultoria_achados: () => ({ diagnostico_id: null, area: null, situacao: null, evidencia: null, impacto: null, recomendacao: null, prioridade: 'media',
+    status: 'aberto', cliente_iniciativa_id: null, cliente_plano_codigo: null, criado_em: new Date().toISOString() }),
+  consultoria_expectativas: () => ({ resposta: null, como_medir: null, resultado: null, situacao: 'pendente', cliente_kpi_id: null, cliente_kpi_nome: null, ordem: 0 }),
+  consultoria_notas: () => ({ criado_em: new Date().toISOString() }),
+  financeiro_categorias: () => ({ cliente_id: null, criado_em: new Date().toISOString() }),
+  financeiro_importacoes: () => ({ cliente_id: null, total: 0, inseridos: 0, atualizados: 0, rejeitados: 0, erros: [], criado_em: new Date().toISOString() }),
+  financeiro_lancamentos: () => ({ cliente_id: null, status: 'aberto', competencia: null, vencimento: null, pagamento: null, categoria_id: null,
+    categoria_origem: null, pessoa: null, documento: null, importacao_id: null, criado_em: new Date().toISOString(), atualizado_em: new Date().toISOString() }),
+  financeiro_depara: () => ({ cliente_id: null }),
+  financeiro_modelos: () => ({ cliente_id: null, criado_em: new Date().toISOString() }),
+  rh_config: () => ({ usuarios_rh: [] }),
+  rh_cargos: () => ({ setor_id: null, descricao: null, faixa_min: null, faixa_max: null, criado_em: new Date().toISOString() }),
+  rh_colaboradores: () => ({ email: null, telefone: null, nascimento: null, admissao: null, desligamento: null, motivo_desligamento: null, tipo_contrato: 'clt',
+    situacao: 'ativo', cargo_id: null, setor_id: null, gestor_id: null, usuario_id: null, escolaridade: null, formacoes: [], observacoes: null,
+    criado_em: new Date().toISOString(), atualizado_em: new Date().toISOString() }),
+  rh_salarios: () => ({ motivo: 'ajuste', observacao: null, criado_em: new Date().toISOString() }),
+  rh_feedbacks: () => ({ combinados: null, visivel_colaborador: false, criado_em: new Date().toISOString() }),
+  rh_lembretes: () => ({ colaborador_id: null, tipo: 'outro', concluido: false, criado_em: new Date().toISOString() }),
+  modulos_restritos: () => ({ usuarios: [], atualizado_em: new Date().toISOString() }),
+  financeiro_orcamentos: () => ({ cliente_id: null, status: 'rascunho', limite_pct: 10, observacao: null, aprovado_em: null, criado_em: new Date().toISOString() }),
+  financeiro_orcamento_valores: () => ({ cliente_id: null, valores: Array(12).fill(0), atualizado_em: new Date().toISOString() }),
   documentos: () => ({ status: 'rascunho', versao_vigente_id: null, setor_id: null, responsavel_id: null, periodicidade_meses: 12,
-    proxima_revisao: null, criado_em: new Date().toISOString(), atualizado_em: new Date().toISOString() }),
+    proxima_revisao: null, leitura_obrigatoria: false, publico_setores: [], palavras_chave: null, validade: null, criado_em: new Date().toISOString(), atualizado_em: new Date().toISOString() }),
   documento_versoes: () => ({ status: 'rascunho', rodada: 0, conteudo: '', resumo_alteracao: null, arquivo_caminho: null, arquivo_nome: null,
     criado_em: new Date().toISOString(), atualizado_em: new Date().toISOString(), enviado_em: null, publicado_em: null }),
   documento_leituras: () => ({ lido_em: new Date().toISOString() }),
@@ -112,7 +144,102 @@ export function criarLocalStore(): Store {
     if (!u) return false;
     if (PESSOAIS.includes(t)) return l.usuario_id === u.id;
     if (t === 'empresas') return l.id === u.empresa_id;
-    return l.empresa_id === u.empresa_id;
+    if (t.startsWith('financeiro_')) return finPodeLer(l.empresa_id as string, (l.cliente_id as string | null) ?? null);
+    if (t.startsWith('rh_')) return l.empresa_id === u.empresa_id && rhLer(t, l);
+    if (l.empresa_id === u.empresa_id) return true;
+    // Consultoria: a empresa cliente lê o que é dela enquanto o vínculo estiver ativo (nunca as anotações internas).
+    if (t.startsWith('consultoria_') && t !== 'consultoria_notas') {
+      const b = banco();
+      const clienteId = t === 'consultoria_clientes' ? l.id
+        : t === 'consultoria_respostas' ? (b.consultoria_diagnosticos ?? []).find((d) => d.id === l.diagnostico_id)?.cliente_id : l.cliente_id;
+      return (b.consultoria_clientes ?? []).some((c) => c.id === clienteId && c.vinculo_status === 'ativo' && c.cliente_empresa_id === u.empresa_id);
+    }
+    return false;
+  };
+  /** Gravar: só o que é da própria empresa (o cliente só lê a Consultoria). */
+  const podeMudar = (t: Tabela, l: Record<string, unknown>) => t.startsWith('rh_') ? l.empresa_id === eu()?.empresa_id && rhMudar(t, l)
+    : t === 'modulos_restritos' ? l.empresa_id === eu()?.empresa_id && eu()?.perfil === 'admin'
+    : t.startsWith('financeiro_')
+    ? finPodeEditar(l.empresa_id as string, (l.cliente_id as string | null) ?? null)
+    : visivel(t, l) && (!t.startsWith('consultoria_') || l.empresa_id === eu()?.empresa_id);
+  /** Como pode_editar_consultoria (0017): Administrador, consultor ou apoio do cliente, na S.I. */
+  const editaCliente = (clienteId: string) => {
+    const u = eu(); const b = banco();
+    const c = (b.consultoria_clientes ?? []).find((x) => x.id === clienteId);
+    const emp = (b.empresas ?? []).find((e) => e.id === u?.empresa_id);
+    return !!u && !!c && !!emp?.consultoria && c.empresa_id === u.empresa_id && u.perfil !== 'leitor'
+      && (u.perfil === 'admin' || c.consultor_id === u.id || c.apoio_id === u.id);
+  };
+  /** Como trg_rh_ciclo (0022): o gestor não pode estar abaixo da própria pessoa. */
+  function cicloGestor(b: Banco, id: string, gestor: string) {
+    const porId = new Map((b.rh_colaboradores ?? []).map((c) => [c.id, c.gestor_id]));
+    let atual: string | null | undefined = gestor; const vistos = new Set<string>();
+    while (atual && !vistos.has(atual)) { if (atual === id) return true; vistos.add(atual); atual = porId.get(atual); }
+    return false;
+  }
+  /** Como o gatilho trg_orcamento_valores (0020): mesmo cliente, orçamento aberto e valores válidos. */
+  function checarOrcamento(b: Banco, v: Tabelas['financeiro_orcamento_valores']) {
+    const o = (b.financeiro_orcamentos ?? []).find((x) => x.id === v.orcamento_id);
+    if (!o || o.cliente_id !== v.cliente_id) throw new Error('REFERENCIA_INVALIDA');
+    if (o.status === 'aprovado') throw new Error('Orçamento aprovado: reabra o orçamento para alterar os valores.');
+    if (!Array.isArray(v.valores) || v.valores.length !== 12 || v.valores.some((x) => typeof x !== 'number' || !(x >= 0) || x >= 1e12)) throw new Error('VALOR_INVALIDO');
+  }
+  /** Como fin_pode_ler / fin_pode_editar (0019). */
+  /** Como as funções rh_* (0022): Administrador/RH tudo; gestor a equipe (sem salários); colaborador o próprio. */
+  function rhCtx() {
+    const u = eu()!; const b = banco();
+    const ehRh = u.perfil === 'admin' || (b.rh_config ?? []).some((c) => c.empresa_id === u.empresa_id && c.usuarios_rh.includes(u.id));
+    const colabs = (b.rh_colaboradores ?? []).filter((c) => c.empresa_id === u.empresa_id);
+    const meu = colabs.find((c) => c.usuario_id === u.id)?.id ?? null;
+    const equipe = new Set<string>();
+    if (meu && temModuloLocal('rh')) {
+      let fila = [meu];
+      while (fila.length) { const prox = colabs.filter((c) => c.gestor_id && fila.includes(c.gestor_id) && !equipe.has(c.id)).map((c) => c.id); prox.forEach((x) => equipe.add(x)); fila = prox; }
+    }
+    const acessoModulo = ehRh || (temModuloLocal('rh') && (u.perfil === 'admin' || u.perfil === 'gestor'));
+    return { u, ehRh, meu, equipe, acessoModulo };
+  }
+  function rhLer(t: Tabela, l: Record<string, unknown>) {
+    const c = rhCtx(); const colab = l.colaborador_id as string | null;
+    switch (t) {
+      case 'rh_config': return true;
+      case 'rh_cargos': return c.acessoModulo || !!c.meu;
+      case 'rh_colaboradores': return c.ehRh || l.id === c.meu || c.equipe.has(l.id as string);
+      case 'rh_salarios': return c.ehRh || colab === c.meu;
+      case 'rh_feedbacks': return c.ehRh || (!!colab && c.equipe.has(colab)) || (colab === c.meu && l.visivel_colaborador === true);
+      case 'rh_lembretes': return c.ehRh || l.criado_por === c.u.id || (!!colab && c.equipe.has(colab));
+      default: return false;
+    }
+  }
+  function rhMudar(t: Tabela, l: Record<string, unknown>) {
+    const c = rhCtx(); const colab = l.colaborador_id as string | null;
+    if (t === 'rh_config') return c.u.perfil === 'admin';
+    if (t === 'rh_feedbacks') return c.ehRh || (l.autor_id === c.u.id && !!colab && c.equipe.has(colab));
+    if (t === 'rh_lembretes') return c.ehRh || (l.criado_por === c.u.id && c.acessoModulo && (!colab || c.equipe.has(colab)));
+    return c.ehRh;
+  }
+  /** Como tem_modulo (0021). */
+  function temModuloLocal(modulo: string) {
+    const u = eu(); if (!u) return false;
+    if (u.perfil === 'admin') return true;
+    const r = (banco().modulos_restritos ?? []).find((x) => x.empresa_id === u.empresa_id && x.modulo === modulo);
+    return !r || r.usuarios.includes(u.id);
+  }
+  function finPodeLer(empresa: string, cliente: string | null) {
+    const u = eu(); if (!u || !temModuloLocal('financas')) return false;
+    const gestao = u.perfil === 'admin' || u.perfil === 'gestor';
+    if (!cliente) return empresa === u.empresa_id && gestao;
+    if (empresa === u.empresa_id && editaCliente(cliente)) return true;
+    return gestao && (banco().consultoria_clientes ?? []).some((c) => c.id === cliente && c.vinculo_status === 'ativo' && c.cliente_empresa_id === u.empresa_id);
+  }
+  function finPodeEditar(empresa: string, cliente: string | null) {
+    const u = eu(); if (!u || empresa !== u.empresa_id || !temModuloLocal('financas')) return false;
+    return cliente ? editaCliente(cliente) : u.perfil === 'admin' || u.perfil === 'gestor';
+  }
+  const nomesConsultoria = (b: Banco, c: Tabelas['consultoria_clientes']) => {
+    c.consultora_nome = (b.empresas ?? []).find((e) => e.id === c.empresa_id)?.nome ?? null;
+    c.consultor_nome = (b.usuarios ?? []).find((x) => x.id === c.consultor_id)?.nome ?? null;
+    c.apoio_nome = (b.usuarios ?? []).find((x) => x.id === c.apoio_id)?.nome ?? null;
   };
 
   function inserirBruto<T extends Tabela>(b: Banco, t: T, linha: Partial<Tabelas[T]>): Tabelas[T] {
@@ -121,8 +248,13 @@ export function criarLocalStore(): Store {
     if (!SEM_ID.includes(t)) auto.id = crypto.randomUUID();
     if (PESSOAIS.includes(t)) auto.usuario_id = u?.id;
     else if (t !== 'empresas') auto.empresa_id = u?.empresa_id;
+    if (t === 'consultoria_notas') auto.autor_id = u?.id;
+    if (t === 'consultoria_diagnosticos' || t === 'financeiro_orcamentos' || t === 'rh_salarios' || t === 'rh_lembretes') auto.criado_por = u?.id;
+    if (t === 'rh_feedbacks') auto.autor_id = u?.id;
     const nova = { ...auto, ...(DEFAULTS[t]?.() ?? {}), ...linha } as Tabelas[T];
+    if (t === 'financeiro_orcamento_valores') checarOrcamento(b, nova as Tabelas['financeiro_orcamento_valores']);
     if (t === 'acoes') aplicarConclusao(nova as Tabelas['acoes'], undefined);
+    if (t === 'consultoria_clientes') nomesConsultoria(b, nova as Tabelas['consultoria_clientes']);
     (b[t] ??= [] as never as Banco[T]);
     (b[t] as Tabelas[T][]).push(nova);
     if (t === 'usuarios') {
@@ -197,6 +329,92 @@ export function criarLocalStore(): Store {
     const vers = new Set(b.documento_versoes.map((v) => v.id));
     b.documento_aprovacoes = (b.documento_aprovacoes ?? []).filter((a) => vers.has(a.versao_id));
     b.documento_leituras = (b.documento_leituras ?? []).filter((a) => vers.has(a.versao_id));
+    const clientes = new Set((b.consultoria_clientes ?? []).map((c) => c.id));
+    b.consultoria_diagnosticos = (b.consultoria_diagnosticos ?? []).filter((d) => clientes.has(d.cliente_id));
+    const diags = new Set(b.consultoria_diagnosticos.map((d) => d.id));
+    b.consultoria_respostas = (b.consultoria_respostas ?? []).filter((r) => diags.has(r.diagnostico_id));
+    b.consultoria_achados = (b.consultoria_achados ?? []).filter((a) => clientes.has(a.cliente_id));
+    for (const a of b.consultoria_achados) if (a.diagnostico_id && !diags.has(a.diagnostico_id)) a.diagnostico_id = null;
+    b.consultoria_expectativas = (b.consultoria_expectativas ?? []).filter((e) => clientes.has(e.cliente_id));
+    b.consultoria_notas = (b.consultoria_notas ?? []).filter((n) => clientes.has(n.cliente_id));
+    for (const t of ['financeiro_categorias', 'financeiro_importacoes', 'financeiro_lancamentos', 'financeiro_depara', 'financeiro_modelos', 'financeiro_orcamentos'] as const)
+      (b[t] as { cliente_id: string | null }[]) = ((b[t] ?? []) as { cliente_id: string | null }[]).filter((l) => !l.cliente_id || clientes.has(l.cliente_id));
+    const cats = new Set((b.financeiro_categorias ?? []).map((c) => c.id));
+    const imps = new Set((b.financeiro_importacoes ?? []).map((c) => c.id));
+    b.financeiro_depara = (b.financeiro_depara ?? []).filter((d) => cats.has(d.categoria_id));
+    const colabs = new Set((b.rh_colaboradores ?? []).map((c) => c.id));
+    for (const t of ['rh_salarios', 'rh_feedbacks'] as const) (b[t] as { colaborador_id: string }[]) = ((b[t] ?? []) as { colaborador_id: string }[]).filter((x) => colabs.has(x.colaborador_id));
+    b.rh_lembretes = (b.rh_lembretes ?? []).filter((x) => !x.colaborador_id || colabs.has(x.colaborador_id));
+    const cargos = new Set((b.rh_cargos ?? []).map((c) => c.id));
+    for (const c of b.rh_colaboradores ?? []) {
+      if (c.gestor_id && !colabs.has(c.gestor_id)) c.gestor_id = null;
+      if (c.cargo_id && !cargos.has(c.cargo_id)) c.cargo_id = null;
+    }
+    const orcs = new Set((b.financeiro_orcamentos ?? []).map((o) => o.id));
+    b.financeiro_orcamento_valores = (b.financeiro_orcamento_valores ?? []).filter((v) => orcs.has(v.orcamento_id) && cats.has(v.categoria_id));
+    for (const l of b.financeiro_lancamentos ?? []) {
+      if (l.categoria_id && !cats.has(l.categoria_id)) l.categoria_id = null;
+      if (l.importacao_id && !imps.has(l.importacao_id)) l.importacao_id = null;
+    }
+  }
+
+  /** Mesmo fluxo das funções consultoria_* do banco (0017), para o modo demonstração. */
+  function fluxoConsultoria(b: Banco, fn: string, args: Record<string, unknown>): unknown {
+    const u = eu(); if (!u) throw new Error('Faça login.');
+    const emp = (b.empresas ?? []).find((e) => e.id === u.empresa_id);
+    const clientes = (b.consultoria_clientes ??= []);
+    const daSi = (c: Tabelas['consultoria_clientes']) => !!emp?.consultoria && c.empresa_id === u.empresa_id && u.perfil !== 'leitor'
+      && (u.perfil === 'admin' || c.consultor_id === u.id || c.apoio_id === u.id);
+    const ativoAqui = (id: string) => clientes.some((c) => c.id === id && c.vinculo_status === 'ativo' && c.cliente_empresa_id === u.empresa_id);
+    const negar = () => { throw new Error('Você não tem permissão para isso.'); };
+    const porCodigo = () => {
+      if (u.perfil !== 'admin') throw new Error('Somente o Administrador pode aprovar o acesso.');
+      const c = clientes.find((x) => x.vinculo_codigo === String(args.p_codigo ?? '').trim().toUpperCase() && x.vinculo_status === 'aguardando'
+        && (x.vinculo_expira ?? '') > new Date().toISOString());
+      if (!c) throw new Error('Código inválido ou vencido. Peça um novo código à consultoria.');
+      return c;
+    };
+    if (fn === 'consultoria_gerar_codigo') {
+      const c = clientes.find((x) => x.id === args.p_cliente); if (!c || !daSi(c)) negar();
+      if (c!.vinculo_status === 'ativo') throw new Error('Este cliente já está vinculado.');
+      const h = crypto.randomUUID().replace(/-/g, '').slice(0, 12).toUpperCase();
+      Object.assign(c!, { vinculo_status: 'aguardando', vinculo_codigo: `${h.slice(0, 4)}-${h.slice(4, 8)}-${h.slice(8)}`, vinculo_expira: new Date(Date.now() + 7 * 864e5).toISOString() });
+      return c!.vinculo_codigo;
+    }
+    if (fn === 'consultoria_conferir_codigo') {
+      const c = porCodigo();
+      return { consultoria: c.consultora_nome, cliente: c.nome, consultor: c.consultor_nome, apoio: c.apoio_nome };
+    }
+    if (fn === 'consultoria_aceitar') {
+      const c = porCodigo();
+      if (c.empresa_id === u.empresa_id) throw new Error('Use o código no Gestor da empresa cliente.');
+      Object.assign(c, { vinculo_status: 'ativo', cliente_empresa_id: u.empresa_id, vinculo_codigo: null, vinculo_expira: null,
+        vinculo_aprovado_em: new Date().toISOString(), vinculo_aprovado_por: u.nome, vinculo_revogado_em: null });
+      return c.id;
+    }
+    if (fn === 'consultoria_encerrar_vinculo') {
+      const c = clientes.find((x) => x.id === args.p_cliente);
+      if (!c || !((c.cliente_empresa_id === u.empresa_id && c.vinculo_status === 'ativo' && u.perfil === 'admin') || daSi(c))) negar();
+      const era = c!.vinculo_status === 'ativo';
+      Object.assign(c!, { vinculo_status: era ? 'revogado' : 'sem', vinculo_codigo: null, vinculo_expira: null, vinculo_revogado_em: era ? new Date().toISOString() : null });
+      return null;
+    }
+    if (fn === 'consultoria_marcar_plano') {
+      const a = (b.consultoria_achados ?? []).find((x) => x.id === args.p_achado);
+      const ini = (b.iniciativas ?? []).find((x) => x.id === args.p_iniciativa && x.empresa_id === u.empresa_id);
+      if (!a || !ativoAqui(a.cliente_id) || !ini || u.perfil === 'leitor') negar();
+      Object.assign(a!, { cliente_iniciativa_id: ini!.id, cliente_plano_codigo: ini!.codigo, status: a!.status === 'aberto' ? 'em_plano' : a!.status });
+      return null;
+    }
+    if (fn === 'consultoria_ligar_kpi') {
+      const e = (b.consultoria_expectativas ?? []).find((x) => x.id === args.p_expectativa);
+      if (!e || !ativoAqui(e.cliente_id) || u.perfil === 'leitor') negar();
+      const k = args.p_kpi ? (b.kpis ?? []).find((x) => x.id === args.p_kpi && x.empresa_id === u.empresa_id) : null;
+      if (args.p_kpi && !k) throw new Error('Um dos itens escolhidos não pertence à sua empresa.');
+      Object.assign(e!, { cliente_kpi_id: k?.id ?? null, cliente_kpi_nome: k?.nome ?? null });
+      return null;
+    }
+    throw new Error('Função desconhecida.');
   }
 
   /** Mesmo fluxo das funções doc_* do banco (0008), para o modo demonstração. */
@@ -326,18 +544,43 @@ export function criarLocalStore(): Store {
     aoMudarSessao(cb) { ouvintesSessao.add(cb); return () => { ouvintesSessao.delete(cb); }; },
 
     async listar(t, filtro = {}) {
-      return ((banco()[t] ?? []) as Tabelas[typeof t][])
-        .filter((l) => visivel(t, l as never) && casa(l as object, filtro));
+      const linhas = ((banco()[t] ?? []) as Tabelas[typeof t][]).filter((l) => casa(l as object, filtro));
+      if (t.startsWith('financeiro_')) { // milhares de linhas: decide a permissão uma vez por escopo
+        const cache = new Map<string, boolean>();
+        return linhas.filter((l) => {
+          const r = l as unknown as { empresa_id: string; cliente_id: string | null };
+          const k = `${r.empresa_id}|${r.cliente_id ?? ''}`;
+          if (!cache.has(k)) cache.set(k, finPodeLer(r.empresa_id, r.cliente_id ?? null));
+          return cache.get(k)!;
+        });
+      }
+      return linhas.filter((l) => visivel(t, l as never));
     },
     async inserir(t, linha) {
+      if (t === 'modulos_restritos' && eu()?.perfil !== 'admin') throw new Error('permission denied');
+      if (t.startsWith('rh_')) { // como a RLS: confere antes de gravar
+        const prova = inserirBruto(banco(), t, linha) as unknown as Record<string, unknown>;
+        if (!podeMudar(t, prova)) throw new Error('permission denied');
+        if (t === 'rh_colaboradores' && prova.gestor_id && cicloGestor(banco(), prova.id as string, prova.gestor_id as string)) throw new Error('Essa pessoa já está acima do gestor escolhido.');
+      }
       const b = banco(); const nova = inserirBruto(b, t, linha); salvar(b); avisarMudanca(t); return nova;
     },
     async atualizar(t, onde, patch) {
       const b = banco();
       for (const l of (b[t] ?? []) as Tabelas[typeof t][]) {
-        if (!visivel(t, l as never) || !casa(l as object, onde)) continue;
+        if (!podeMudar(t, l as never) || !casa(l as object, onde)) continue;
         const velha = { ...l };
         Object.assign(l as object, patch);
+        if (t === 'consultoria_clientes') nomesConsultoria(b, l as Tabelas['consultoria_clientes']);
+        if (t === 'rh_colaboradores') {
+          const c = l as Tabelas['rh_colaboradores'];
+          if (c.gestor_id && cicloGestor(b, c.id, c.gestor_id)) { Object.assign(c, velha); throw new Error('Essa pessoa já está acima do gestor escolhido.'); }
+          c.atualizado_em = new Date().toISOString();
+        }
+        if (t === 'financeiro_orcamento_valores') {
+          try { checarOrcamento(b, velha as Tabelas['financeiro_orcamento_valores']); checarOrcamento(b, l as Tabelas['financeiro_orcamento_valores']); }
+          catch (e) { Object.assign(l as object, velha); throw e; }
+        }
         if (t === 'acoes') {
           aplicarConclusao(l as Tabelas['acoes'], velha as Tabelas['acoes']);
           tocarIniciativa(b, (l as Tabelas['acoes']).iniciativa_id);
@@ -369,7 +612,7 @@ export function criarLocalStore(): Store {
     },
     async remover(t, onde) {
       const b = banco();
-      (b[t] as unknown[]) = ((b[t] ?? []) as object[]).filter((l) => !(visivel(t, l as never) && casa(l, onde)));
+      (b[t] as unknown[]) = ((b[t] ?? []) as object[]).filter((l) => !(podeMudar(t, l as never) && casa(l, onde)));
       cascata(b);
       salvar(b); avisarMudanca(t);
     },
@@ -380,6 +623,27 @@ export function criarLocalStore(): Store {
         const r = fluxoDocumento(b, fn, args);
         salvar(b); (['documentos', 'documento_versoes', 'documento_aprovacoes'] as const).forEach(avisarMudanca);
         return r as never;
+      }
+      if (fn.startsWith('consultoria_')) {
+        const r = fluxoConsultoria(b, fn, args);
+        salvar(b); (['consultoria_clientes', 'consultoria_achados', 'consultoria_expectativas'] as const).forEach(avisarMudanca);
+        return r as never;
+      }
+      if (fn === 'financeiro_importar') { // como a função do banco (0019): mesma chave = atualiza
+        const u = eu(); const cliente = (args.p_cliente as string | null) ?? null;
+        if (!u || !finPodeEditar(u.empresa_id, cliente)) throw new Error('SEM_PERMISSAO');
+        const linhas = args.p_linhas as Partial<Tabelas['financeiro_lancamentos']>[];
+        if (!Array.isArray(linhas) || linhas.length > 2000) throw new Error('LOTE_INVALIDO');
+        let inseridos = 0, atualizados = 0;
+        const lista = (b.financeiro_lancamentos ??= []);
+        for (const ln of linhas) {
+          const atual = lista.find((x) => x.empresa_id === u.empresa_id && (x.cliente_id ?? null) === cliente && x.chave === ln.chave);
+          const dados = { ...ln, status: ln.status ?? 'aberto', importacao_id: (args.p_importacao as string) ?? null };
+          if (atual) { Object.assign(atual, dados, { categoria_id: ln.categoria_id ?? atual.categoria_id, atualizado_em: new Date().toISOString() }); atualizados++; }
+          else { inserirBruto(b, 'financeiro_lancamentos', { ...dados, cliente_id: cliente }); inseridos++; }
+        }
+        salvar(b); avisarMudanca('financeiro_lancamentos');
+        return { inseridos, atualizados } as never;
       }
       if (fn === 'gerar_recorrentes') {
         const inicio = `${args.p_ano}-${String(args.p_mes).padStart(2, '0')}-01`;

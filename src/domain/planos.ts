@@ -21,7 +21,7 @@ export const NOME_RECURSO: Record<Recurso, string> = {
 /** Recursos que só existem no Profissional (mostram cadeado no Essencial). */
 export type Funcionalidade =
   | 'analiseCritica' | 'matrizNotas' | 'setasMapa' | 'perspectivasExtras' | 'proposito'
-  | 'perfisGestorLeitor' | 'painelPorSetor' | 'acao5w2h';
+  | 'perfisGestorLeitor' | 'painelPorSetor' | 'acao5w2h' | 'smartGuiado' | 'custosProjeto';
 
 export const so_profissional: Record<Funcionalidade, string> = {
   analiseCritica: 'Análise crítica mensal do KPI',
@@ -32,6 +32,8 @@ export const so_profissional: Record<Funcionalidade, string> = {
   perfisGestorLeitor: 'Perfis Gestor e Leitor',
   painelPorSetor: 'Painel por setor e por responsável',
   acao5w2h: 'Onde, como e quanto nas ações',
+  smartGuiado: 'Objetivo SMART guiado',
+  custosProjeto: 'Investimento e custos do projeto',
 };
 
 export const temRecurso = (plano: Plano, _f: Funcionalidade) => plano === 'profissional';

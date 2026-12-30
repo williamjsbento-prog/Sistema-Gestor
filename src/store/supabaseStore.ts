@@ -3,6 +3,8 @@ import type { SessaoAuth, Store } from './types';
 import { avisarMudanca } from './eventos';
 import { mensagemErroPlano } from '@/domain/planos';
 import { mensagemSegura } from '@/lib/seguranca';
+/** Tabelas sem coluna id (chave composta): a paginação não ordena por id. */
+const SEM_ID: string[] = ['identidade', 'matriz', 'carreira', 'iniciativa_kpis', 'iniciativa_objetivos'];
 
 /**
  * Erros do banco viram frases simples. O detalhe técnico vai só para o console em
@@ -116,11 +118,18 @@ export function criarSupabaseStore(url: string, chave: string): Store {
     },
 
     async listar(t, filtro = {}) {
-      let q = sb.from(t).select('*');
-      for (const [k, v] of Object.entries(filtro)) q = v === null ? q.is(k, null) : q.eq(k, v as never);
-      const { data, error } = await q;
-      erro(error);
-      return (data ?? []) as never;
+      // O Supabase devolve no máximo 1000 linhas por consulta: busca em páginas (Finanças passa disso).
+      const PAGINA = 1000; const todas: unknown[] = [];
+      for (let de = 0; ; de += PAGINA) {
+        let q = sb.from(t).select('*');
+        for (const [k, v] of Object.entries(filtro)) q = v === null ? q.is(k, null) : q.eq(k, v as never);
+        if (!SEM_ID.includes(t)) q = q.order('id');
+        const { data, error } = await q.range(de, de + PAGINA - 1);
+        erro(error);
+        todas.push(...(data ?? []));
+        if (!data || data.length < PAGINA || de > 200_000) break;
+      }
+      return todas as never;
     },
     async inserir(t, linha) {
       const { data, error } = await sb.from(t).insert(linha as never).select().single();
@@ -148,6 +157,8 @@ export function criarSupabaseStore(url: string, chave: string): Store {
       if (fn === 'criar_convite') avisarMudanca('convites');
       if (fn === 'trocar_plano') avisarMudanca('empresas');
       if (fn.startsWith('doc_')) (['documentos', 'documento_versoes', 'documento_aprovacoes'] as const).forEach(avisarMudanca);
+      if (fn.startsWith('consultoria_')) (['consultoria_clientes', 'consultoria_achados', 'consultoria_expectativas'] as const).forEach(avisarMudanca);
+      if (fn === 'financeiro_importar') avisarMudanca('financeiro_lancamentos');
       return data as never;
     },
     async funcao(nome, corpo) {

@@ -5,7 +5,7 @@ export const MAX_NIVEIS_SETOR = 4;
 type S = Pick<Setor, 'id' | 'nome' | 'pai_id'>;
 
 /** O setor e tudo que está abaixo dele. */
-export function setorEDescendentes(setores: S[], id: string | null): string[] {
+export function setorEDescendentes(setores: Pick<Setor, 'id' | 'pai_id'>[], id: string | null): string[] {
   if (!id) return [];
   const out = [id];
   for (let i = 0; i < out.length && i < 500; i++) for (const s of setores) if (s.pai_id === out[i] && !out.includes(s.id)) out.push(s.id);

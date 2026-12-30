@@ -54,3 +54,16 @@ export function CampoLinha({ valor, salvar, tipo = 'text', opcoes, desabilitado,
       onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }} />
   );
 }
+
+/** Texto longo que salva ao sair do campo e mostra "Salvo". */
+export function TextoSalvo({ valor, salvar, placeholder, rows = 3, maxLength = 1000, desabilitado }: { valor: string; salvar: (v: string) => Promise<void>; placeholder?: string; rows?: number; maxLength?: number; desabilitado?: boolean }) {
+  const [v, setV] = useState(valor);
+  const [base, setBase] = useState(valor);
+  const { salvo, erro } = useAviso();
+  if (valor !== base) { setBase(valor); setV(valor); } // mudou fora daqui (outra aba, outra pessoa)
+  if (desabilitado) return <p className="whitespace-pre-wrap text-sm">{valor || <span className="text-texto-sec">—</span>}</p>;
+  return (
+    <Texto value={v} rows={rows} maxLength={maxLength} placeholder={placeholder} onChange={(e) => setV(e.target.value)}
+      onBlur={() => { if (v.trim() !== valor.trim()) salvar(v).then(salvo).catch((e) => { setV(valor); erro((e as Error).message); }); }} />
+  );
+}

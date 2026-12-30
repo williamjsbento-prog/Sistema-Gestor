@@ -18,6 +18,8 @@ export type FinTipo = 'receita' | 'despesa';
 export interface Empresa {
   id: UUID; nome: string; codigo: string; logo_url: string | null; plano: Plano;
   pesos_matriz: PesosMatriz; exemplo?: boolean; criado_em: string;
+  /** Empresa de consultoria (S.I.): liga o módulo Consultoria. Só muda pelo banco. */
+  consultoria?: boolean;
 }
 export interface Usuario {
   id: UUID; empresa_id: UUID; nome: string; email: string; login: string; cargo: string | null;
@@ -72,7 +74,24 @@ export interface Iniciativa {
   status_manual: StatusManual; atualizado_em: string; exemplo?: boolean;
   /** Datas planejadas (projetos). Sem elas, valem as datas das ações. */
   inicio: ISODate | null; fim: ISODate | null; resultado_esperado: string | null; arquivado: boolean;
+  /** Termo de abertura (0015). */
+  escopo?: string | null; fora_escopo?: string | null; smart?: Smart | null; investimento_previsto?: number | null;
 }
+/** Objetivo SMART: cada letra é um texto curto; `kpi_id` opcional no Mensurável. */
+export interface Smart { especifico?: string; mensuravel?: string; atingivel?: string; relevante?: string; temporal?: string; kpi_id?: string | null }
+export type StatusEntrega = 'prevista' | 'entregue' | 'aprovada';
+export interface ProjetoEntrega {
+  id: UUID; empresa_id: UUID; iniciativa_id: UUID; nome: string; data_prevista: ISODate | null; data_entrega: ISODate | null;
+  responsavel_id: UUID | null; status: StatusEntrega; evidencia: string | null; ordem: number;
+}
+export interface ProjetoItem { id: UUID; empresa_id: UUID; iniciativa_id: UUID; tipo: 'premissa' | 'restricao'; texto: string; quebrada: boolean; ordem: number }
+export type NivelRisco3 = 'baixa' | 'media' | 'alta';
+export type ImpactoRisco = 'baixo' | 'medio' | 'alto';
+export interface ProjetoRisco {
+  id: UUID; empresa_id: UUID; iniciativa_id: UUID; descricao: string; probabilidade: NivelRisco3; impacto: ImpactoRisco;
+  resposta: 'evitar' | 'mitigar' | 'transferir' | 'aceitar'; acao: string | null; responsavel_id: UUID | null; status: 'aberto' | 'fechado';
+}
+export interface ProjetoCusto { id: UUID; empresa_id: UUID; iniciativa_id: UUID; data: ISODate; categoria: string; descricao: string; valor: number }
 /** Estúdio Kaizen: Ishikawa, 5 Porquês e mapeamento de processos (conteúdo em `dados`). */
 export interface KaizenPasta {
   id: UUID; empresa_id: UUID; nome: string; descricao: string | null; cor: string; setor_id: UUID | null;
@@ -99,13 +118,17 @@ export interface NaoConformidade {
   criado_em: string; atualizado_em: string; exemplo?: boolean;
 }
 // ---------- Gestão de Documentos ----------
-export type TipoDocumento = 'procedimento' | 'instrucao' | 'politica' | 'manual' | 'formulario' | 'registro' | 'outro';
+export type TipoDocumento = 'procedimento' | 'instrucao' | 'politica' | 'manual' | 'formulario' | 'registro' | 'externo' | 'licenca' | 'outro';
 export type StatusDocumento = 'rascunho' | 'vigente' | 'obsoleto';
 export type StatusVersao = 'rascunho' | 'em_aprovacao' | 'reprovada' | 'aprovada' | 'obsoleta';
 export interface Documento {
   id: UUID; empresa_id: UUID; codigo: string; titulo: string; tipo: TipoDocumento; setor_id: UUID | null;
   responsavel_id: UUID | null; status: StatusDocumento; versao_vigente_id: UUID | null; periodicidade_meses: number;
   proxima_revisao: ISODate | null; criado_por: UUID | null; criado_em: string; atualizado_em: string; exemplo?: boolean;
+  /** Leitura obrigatória para o público (setores; vazio = toda a empresa). */
+  leitura_obrigatoria?: boolean; publico_setores?: UUID[]; palavras_chave?: string | null;
+  /** Validade de documento externo ou licença (alvará, AVCB, certificado). */
+  validade?: ISODate | null;
 }
 export interface DocumentoVersao {
   id: UUID; empresa_id: UUID; documento_id: UUID; numero: number; status: StatusVersao; rodada: number; conteudo: string;
@@ -171,6 +194,83 @@ export interface CarreiraMeta {
 }
 
 /** Mapa nome-da-tabela → tipo da linha. Usado pela camada `store`. */
+// ---------- Consultoria (S.I.) ----------
+export type StatusClienteConsultoria = 'prospect' | 'ativo' | 'pausado' | 'encerrado';
+export type VinculoStatus = 'sem' | 'aguardando' | 'ativo' | 'revogado';
+export interface ConsultoriaCliente {
+  id: UUID; empresa_id: UUID; nome: string; cnpj: string | null; segmento: string | null; colaboradores: number | null;
+  contato_nome: string | null; contato_email: string | null; contato_telefone: string | null;
+  consultor_id: UUID | null; apoio_id: UUID | null; status: StatusClienteConsultoria; inicio: ISODate | null; criado_em: string;
+  vinculo_status: VinculoStatus; vinculo_codigo: string | null; vinculo_expira: string | null; cliente_empresa_id: UUID | null;
+  vinculo_aprovado_em: string | null; vinculo_aprovado_por: string | null; vinculo_revogado_em: string | null;
+  consultora_nome: string | null; consultor_nome: string | null; apoio_nome: string | null;
+}
+export interface ConsultoriaDiagnostico {
+  id: UUID; empresa_id: UUID; cliente_id: UUID; tipo: 'inicial' | 'acompanhamento' | 'final'; data: ISODate;
+  status: 'em_andamento' | 'concluido'; pesos: Record<string, number>;
+  dor_principal: string | null; sucesso_6m: string | null; ja_tentaram: string | null; dispostos_mudar: string | null;
+  swot?: Partial<Record<'forcas' | 'fraquezas' | 'oportunidades' | 'ameacas', string>>;
+  /** Canvas da Dor (mesmo formato do Kaizen); {} enquanto vazio. */
+  canvas_dor?: Record<string, unknown>;
+  criado_por: UUID | null; criado_em: string;
+}
+export type GrupoFinanceiro = 'receita_bruta' | 'deducoes' | 'custos' | 'pessoal' | 'administrativas' | 'comerciais'
+  | 'receitas_financeiras' | 'despesas_financeiras' | 'outras_receitas' | 'impostos_lucro'
+  | 'investimentos' | 'emprestimos' | 'retiradas' | 'transferencias';
+/** cliente_id nulo = finanças da própria empresa; preenchido = cliente da carteira da S.I. */
+export interface FinanceiroCategoria { id: UUID; empresa_id: UUID; cliente_id: UUID | null; nome: string; grupo: GrupoFinanceiro; criado_em: string }
+export interface FinanceiroImportacao {
+  id: UUID; empresa_id: UUID; cliente_id: UUID | null; arquivo: string; total: number; inseridos: number; atualizados: number; rejeitados: number;
+  erros: { linha: number; motivo: string }[]; criado_por: UUID | null; criado_em: string;
+}
+export interface FinanceiroLancamento {
+  id: UUID; empresa_id: UUID; cliente_id: UUID | null; tipo: 'receita' | 'despesa'; descricao: string; valor: number;
+  competencia: ISODate | null; vencimento: ISODate | null; pagamento: ISODate | null; status: 'aberto' | 'pago' | 'cancelado';
+  categoria_id: UUID | null; categoria_origem: string | null; pessoa: string | null; documento: string | null; chave: string;
+  importacao_id: UUID | null; criado_em: string; atualizado_em: string;
+}
+export interface FinanceiroDepara { id: UUID; empresa_id: UUID; cliente_id: UUID | null; origem: string; categoria_id: UUID }
+// ---- RH (0022)
+export interface RhConfig { id: UUID; empresa_id: UUID; usuarios_rh: UUID[] }
+export interface RhCargo { id: UUID; empresa_id: UUID; nome: string; setor_id: UUID | null; descricao: string | null; faixa_min: number | null; faixa_max: number | null; criado_em: string }
+export type Escolaridade = 'fundamental_incompleto' | 'fundamental' | 'medio_incompleto' | 'medio' | 'tecnico' | 'superior_incompleto' | 'superior' | 'pos' | 'mestrado' | 'doutorado';
+export interface FormacaoRh { tipo: 'graduacao' | 'pos' | 'tecnico' | 'curso' | 'certificacao' | 'idioma'; curso: string; instituicao?: string; conclusao?: string }
+export interface RhColaborador {
+  id: UUID; empresa_id: UUID; nome: string; email: string | null; telefone: string | null; nascimento: ISODate | null; admissao: ISODate | null;
+  desligamento: ISODate | null; motivo_desligamento: 'pedido' | 'dispensa_sem_justa' | 'dispensa_justa' | 'fim_contrato' | 'acordo' | 'aposentadoria' | 'outro' | null;
+  tipo_contrato: 'clt' | 'pj' | 'estagio' | 'temporario' | 'autonomo' | 'socio' | 'outro'; situacao: 'ativo' | 'ferias' | 'afastado' | 'desligado';
+  cargo_id: UUID | null; setor_id: UUID | null; gestor_id: UUID | null; usuario_id: UUID | null; escolaridade: Escolaridade | null;
+  formacoes: FormacaoRh[]; observacoes: string | null; criado_em: string; atualizado_em: string;
+}
+export interface RhSalario { id: UUID; empresa_id: UUID; colaborador_id: UUID; vigencia: ISODate; valor: number; motivo: 'admissao' | 'promocao' | 'merito' | 'dissidio' | 'ajuste' | 'enquadramento' | 'outro'; observacao: string | null; criado_por: UUID | null; criado_em: string }
+export interface RhFeedback { id: UUID; empresa_id: UUID; colaborador_id: UUID; data: ISODate; tipo: 'reconhecimento' | 'construtivo' | 'alinhamento' | 'advertencia'; texto: string; combinados: string | null; visivel_colaborador: boolean; autor_id: UUID | null; criado_em: string }
+export interface RhLembrete { id: UUID; empresa_id: UUID; colaborador_id: UUID | null; data: ISODate; titulo: string; tipo: 'ferias' | 'exame' | 'documento' | 'experiencia' | 'reuniao' | 'treinamento' | 'outro'; concluido: boolean; criado_por: UUID | null; criado_em: string }
+export interface ModuloRestrito {
+  id: UUID; empresa_id: UUID;
+  modulo: 'painel' | 'estrategia' | 'kpis' | 'planos' | 'projetos' | 'documentos' | 'nao_conformidades' | 'kaizen' | 'acoes' | 'organograma' | 'financas' | 'consultoria' | 'rh';
+  usuarios: UUID[]; atualizado_em: string;
+}
+export interface FinanceiroOrcamento {
+  id: UUID; empresa_id: UUID; cliente_id: UUID | null; ano: number; nome: string; status: 'rascunho' | 'aprovado';
+  limite_pct: number; observacao: string | null; aprovado_em: string | null; criado_por: UUID | null; criado_em: string;
+}
+/** valores[0..11] = Jan..Dez, positivos (entrada nas receitas, saída nas despesas). */
+export interface FinanceiroOrcamentoValor { id: UUID; empresa_id: UUID; cliente_id: UUID | null; orcamento_id: UUID; categoria_id: UUID; valores: number[]; atualizado_em: string }
+export interface FinanceiroModelo { id: UUID; empresa_id: UUID; cliente_id: UUID | null; assinatura: string; mapa: Record<string, unknown>; criado_em: string }
+export interface ConsultoriaResposta { id: UUID; empresa_id: UUID; diagnostico_id: UUID; pergunta: string; nota: number; evidencia: string | null }
+export interface ConsultoriaAchado {
+  id: UUID; empresa_id: UUID; cliente_id: UUID; diagnostico_id: UUID | null; area: string | null; titulo: string;
+  situacao: string | null; evidencia: string | null; impacto: string | null; recomendacao: string | null;
+  prioridade: 'alta' | 'media' | 'baixa'; status: 'aberto' | 'em_plano' | 'resolvido';
+  cliente_iniciativa_id: UUID | null; cliente_plano_codigo: string | null; criado_em: string;
+}
+export interface ConsultoriaExpectativa {
+  id: UUID; empresa_id: UUID; cliente_id: UUID; pergunta: string; resposta: string | null; como_medir: string | null;
+  resultado: string | null; situacao: 'pendente' | 'atingida' | 'parcial' | 'nao_atingida';
+  cliente_kpi_id: UUID | null; cliente_kpi_nome: string | null; ordem: number;
+}
+export interface ConsultoriaNota { id: UUID; empresa_id: UUID; cliente_id: UUID; texto: string; autor_id: UUID | null; criado_em: string }
+
 export interface Tabelas {
   empresas: Empresa; usuarios: Usuario; convites: Convite; setores: Setor; auditoria: Auditoria;
   identidade: Identidade; valores: Valor; perspectivas: Perspectiva; objetivos: Objetivo;
@@ -178,8 +278,15 @@ export interface Tabelas {
   kpi_analises: KpiAnalise; iniciativas: Iniciativa; iniciativa_kpis: IniciativaKpi; iniciativa_objetivos: IniciativaObjetivo; ferramentas: Ferramenta; kaizen_pastas: KaizenPasta; nao_conformidades: NaoConformidade;
   documentos: Documento; documento_versoes: DocumentoVersao; documento_aprovacoes: DocumentoAprovacao; documento_leituras: DocumentoLeitura;
   matriz: Matriz; acoes: Acao; acao_dependencias: AcaoDependencia;
+  projeto_entregas: ProjetoEntrega; projeto_itens: ProjetoItem; projeto_riscos: ProjetoRisco; projeto_custos: ProjetoCusto;
   fin_categorias: FinCategoria; fin_lancamentos: FinLancamento; fin_metas: FinMeta; notas: Nota;
   carreira: Carreira; carreira_marcos: CarreiraMarco; carreira_competencias: CarreiraCompetencia;
   carreira_metas: CarreiraMeta;
+  consultoria_clientes: ConsultoriaCliente; consultoria_diagnosticos: ConsultoriaDiagnostico; consultoria_respostas: ConsultoriaResposta;
+  consultoria_achados: ConsultoriaAchado; consultoria_expectativas: ConsultoriaExpectativa; consultoria_notas: ConsultoriaNota;
+  financeiro_categorias: FinanceiroCategoria; financeiro_importacoes: FinanceiroImportacao; financeiro_lancamentos: FinanceiroLancamento;
+  financeiro_depara: FinanceiroDepara; financeiro_modelos: FinanceiroModelo;
+  modulos_restritos: ModuloRestrito;
+  rh_config: RhConfig; rh_cargos: RhCargo; rh_colaboradores: RhColaborador; rh_salarios: RhSalario; rh_feedbacks: RhFeedback; rh_lembretes: RhLembrete; financeiro_orcamentos: FinanceiroOrcamento; financeiro_orcamento_valores: FinanceiroOrcamentoValor;
 }
 export type Tabela = keyof Tabelas;
