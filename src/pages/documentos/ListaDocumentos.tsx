@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { AlertTriangle, CheckCircle2, Clock, FileText, Inbox, Search } from 'lucide-react';
+import { AlertTriangle, BookOpenCheck, CheckCircle2, Clock, Download, FileText, Inbox, Search } from 'lucide-react';
 import { useEu } from '@/auth/AuthProvider';
 import { useFiltroSalvo, useTabela } from '@/hooks/useTabela';
 import { useNomes } from '@/hooks/useDadosBase';
 import { Botao, CabecalhoPagina, Campo, Cartao, Entrada, Modal, Selecao, cx, useAviso } from '@/components/ui';
 import {
-  RE_CODIGO_DOC, STATUS_DOCUMENTO, TIPOS_DOCUMENTO, etapaAtual, proximoCodigoDocumento, rotuloRevisao, situacaoRevisao, versaoEmAndamento,
+  RE_CODIGO_DOC, STATUS_DOCUMENTO, TIPOS_DOCUMENTO, etapaAtual, leiturasPendentes, listaMestraCsv, proximoCodigoDocumento, rotuloRevisao, situacaoPrazo, situacaoRevisao, versaoEmAndamento,
 } from '@/domain/documentos';
 import { podeCriarDocumento } from '@/domain/permissions';
 import { setorEDescendentes } from '@/domain/setores';
@@ -24,6 +24,7 @@ export function ListaDocumentos() {
   const { dados: docs } = useTabela('documentos');
   const { dados: versoes } = useTabela('documento_versoes');
   const { dados: aprovacoes } = useTabela('documento_aprovacoes');
+  const { dados: leituras } = useTabela('documento_leituras');
   const [f, setF] = useFiltroSalvo('documentos', { busca: '', tipo: '', setor: '', status: '' });
   const [novo, setNovo] = useState(false);
   const hoje = hojeISO();
@@ -38,7 +39,7 @@ export function ListaDocumentos() {
     const setores = f.setor ? setorEDescendentes(n.setores, f.setor) : null;
     return docs
       .filter((d) => (!f.tipo || d.tipo === f.tipo) && (!f.status || d.status === f.status) && (!setores || (d.setor_id && setores.includes(d.setor_id)))
-        && (!f.busca || normal(`${d.codigo} ${d.titulo}`).includes(normal(f.busca))))
+        && (!f.busca || normal(`${d.codigo} ${d.titulo} ${d.palavras_chave ?? ''}`).includes(normal(f.busca))))
       .map((d) => {
         const dele = versoes.filter((v) => v.documento_id === d.id);
         return { d, vigente: dele.find((v) => v.id === d.versao_vigente_id), andamento: versaoEmAndamento(dele) };
@@ -49,11 +50,29 @@ export function ListaDocumentos() {
   const vigentes = docs.filter((d) => d.status === 'vigente');
   const emAprovacao = versoes.filter((v) => v.status === 'em_aprovacao').length;
   const vencidas = vigentes.filter((d) => situacaoRevisao(d.proxima_revisao, hoje) === 'vencida').length;
+  const paraLer = useMemo(() => leiturasPendentes(eu, docs, leituras, n.usuarios, n.setores), [eu, docs, leituras, n.usuarios, n.setores]);
+  const validades = docs.filter((d) => d.status !== 'obsoleto' && ['vencida', 'vence_logo'].includes(situacaoPrazo(d.validade, hoje)))
+    .sort((a, b) => (a.validade ?? '').localeCompare(b.validade ?? ''));
+
+  function exportar() {
+    const csv = listaMestraCsv(
+      ['Código', 'Título', 'Tipo', 'Setor', 'Responsável', 'Revisão vigente', 'Vigente desde', 'Situação', 'Próxima revisão', 'Validade', 'Leitura obrigatória', 'Palavras-chave'],
+      linhas.map(({ d, vigente }) => [d.codigo, d.titulo, TIPOS_DOCUMENTO[d.tipo].nome, n.setor(d.setor_id)?.nome ?? '', n.pessoa(d.responsavel_id).replace('—', ''),
+        vigente ? rotuloRevisao(vigente.numero) : '', vigente?.publicado_em ? fmtData(vigente.publicado_em.slice(0, 10)) : '', STATUS_DOCUMENTO[d.status].nome,
+        d.proxima_revisao ? fmtData(d.proxima_revisao) : '', d.validade ? fmtData(d.validade) : '', d.leitura_obrigatoria ? 'Sim' : 'Não', d.palavras_chave ?? '']),
+    );
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = `lista-mestra-documentos-${hoje}.csv`; a.click(); URL.revokeObjectURL(a.href);
+  }
 
   return (
     <>
       <CabecalhoPagina titulo="Documentos" subtitulo="Versões, revisões e aprovações com fluxo padronizado e rastreável."
-        acao={podeCriarDocumento(eu) ? <Botao onClick={() => setNovo(true)}>Novo documento</Botao> : undefined} />
+        acao={<div className="flex gap-2">
+          <Botao variante="secundario" onClick={exportar} disabled={!linhas.length}><Download size={15} className="mr-1 inline" />Lista mestra</Botao>
+          {podeCriarDocumento(eu) && <Botao onClick={() => setNovo(true)}>Novo documento</Botao>}
+        </div>} />
 
       <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Indicador icone={<CheckCircle2 size={18} />} cor="#2F9E44" valor={vigentes.length} rotulo="Vigentes" />
@@ -61,6 +80,39 @@ export function ListaDocumentos() {
         <Indicador icone={<AlertTriangle size={18} />} cor="#C92A2A" valor={vencidas} rotulo="Revisão vencida" />
         <Indicador icone={<Inbox size={18} />} cor="#7048E8" valor={minhas.length} rotulo="Aguardando você" />
       </div>
+
+      {paraLer.length > 0 && (
+        <Cartao className="mb-5 border-l-4 border-l-amber-500">
+          <h2 className="mb-2 flex items-center gap-2 font-semibold"><BookOpenCheck size={18} className="text-amber-600" />Leitura obrigatória pendente ({paraLer.length})</h2>
+          <ul className="divide-y divide-borda text-sm">
+            {paraLer.map((d) => (
+              <li key={d.id} className="flex flex-wrap items-center gap-2 py-2">
+                <span className="font-mono text-xs text-texto-sec">{d.codigo}</span><span className="font-medium">{d.titulo}</span>
+                <Link to={`/documentos/${d.id}`} className="ml-auto font-medium text-primary hover:underline">Ler e confirmar →</Link>
+              </li>
+            ))}
+          </ul>
+        </Cartao>
+      )}
+
+      {validades.length > 0 && (
+        <Cartao className="mb-5 border-l-4 border-l-red-600">
+          <h2 className="mb-2 flex items-center gap-2 font-semibold"><AlertTriangle size={18} className="text-red-600" />Validades para renovar</h2>
+          <ul className="divide-y divide-borda text-sm">
+            {validades.map((d) => {
+              const venc = situacaoPrazo(d.validade, hoje) === 'vencida';
+              return (
+                <li key={d.id} className="flex flex-wrap items-center gap-2 py-2">
+                  <span className="font-mono text-xs text-texto-sec">{d.codigo}</span><span className="font-medium">{d.titulo}</span>
+                  <span className={venc ? 'font-semibold text-red-700' : 'text-amber-700'}>{venc ? 'venceu em' : 'vence em'} {fmtData(d.validade)}</span>
+                  <span className="text-texto-sec">· {n.pessoa(d.responsavel_id)}</span>
+                  <Link to={`/documentos/${d.id}`} className="ml-auto font-medium text-primary hover:underline">Abrir →</Link>
+                </li>
+              );
+            })}
+          </ul>
+        </Cartao>
+      )}
 
       {minhas.length > 0 && (
         <Cartao className="mb-5 border-l-4 border-l-roxo">
@@ -84,7 +136,7 @@ export function ListaDocumentos() {
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <div className="relative">
           <Search size={15} className="absolute left-2.5 top-2.5 text-texto-sec" />
-          <Entrada className="!w-64 pl-8" placeholder="Buscar por código ou título" value={f.busca} onChange={(e) => setF({ ...f, busca: e.target.value })} />
+          <Entrada className="!w-80 pl-8" placeholder="Buscar por código, título ou palavra-chave" value={f.busca} onChange={(e) => setF({ ...f, busca: e.target.value })} />
         </div>
         <Selecao className="!w-auto" value={f.tipo} onChange={(e) => setF({ ...f, tipo: e.target.value })}>
           <option value="">Todos os tipos</option>{(Object.keys(TIPOS_DOCUMENTO) as TipoDocumento[]).map((t) => <option key={t} value={t}>{TIPOS_DOCUMENTO[t].nome}</option>)}

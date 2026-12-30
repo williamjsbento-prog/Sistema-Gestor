@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Pencil, Target } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, Pencil, Target } from 'lucide-react';
 import { useEu } from '@/auth/AuthProvider';
 import { useTabela } from '@/hooks/useTabela';
 import { useNomes } from '@/hooks/useDadosBase';
@@ -15,6 +15,11 @@ import { CONFIG_MODULO, ContextoModulo, textoErro, useProjetos, type TipoModulo 
 import { GraficoKpiPlano } from './GraficoKpiPlano';
 import { QuadroTarefas } from '@/components/acoes/QuadroTarefas';
 import { FormProjeto } from './FormProjeto';
+import { TermoAbertura } from './TermoAbertura';
+import { hojeISO } from '@/domain/calc';
+import { resumoTermo } from '@/domain/termo';
+
+const NOME_TABELA: Record<string, string> = { projeto_entregas: 'entrega', projeto_itens: 'premissa/restrição', projeto_riscos: 'risco', projeto_custos: 'custo' };
 
 export function DetalheProjeto({ tipo = 'projeto' }: { tipo?: TipoModulo }) {
   return <ContextoModulo.Provider value={tipo}><Detalhe tipo={tipo} /></ContextoModulo.Provider>;
@@ -32,7 +37,12 @@ function Detalhe({ tipo }: { tipo: TipoModulo }) {
   const { dados: auditoria } = useTabela('auditoria');
   const { dados: kpis } = useTabela('kpis');
   const { dados: lancs } = useTabela('kpi_lancamentos');
-  const [aba, setAba] = useState<'resumo' | 'acoes' | 'cronograma' | 'kpis' | 'historico'>('resumo');
+  const [aba, setAba] = useState<'resumo' | 'termo' | 'acoes' | 'cronograma' | 'kpis' | 'historico'>('resumo');
+  const filtroTermo = { iniciativa_id: id };
+  const { dados: entregas } = useTabela('projeto_entregas', filtroTermo);
+  const { dados: riscos } = useTabela('projeto_riscos', filtroTermo);
+  const { dados: itensTermo } = useTabela('projeto_itens', filtroTermo);
+  const { dados: custos } = useTabela('projeto_custos', filtroTermo);
   const [modoTarefas, setModoTarefas] = useState<'lista' | 'quadro'>(tipo === 'plano' ? 'quadro' : 'lista');
   const [editando, setEditando] = useState(false);
   const [excluindo, setExcluindo] = useState(false);
@@ -40,13 +50,15 @@ function Detalhe({ tipo }: { tipo: TipoModulo }) {
 
   const historico = useMemo(() => {
     if (!l) return [];
-    const ids = new Set([l.p.id, ...l.acoes.map((a) => a.id)]);
+    const ids = new Set([l.p.id, ...l.acoes.map((a) => a.id), ...entregas.map((x) => x.id), ...riscos.map((x) => x.id), ...itensTermo.map((x) => x.id), ...custos.map((x) => x.id)]);
     return auditoria.filter((a) => a.registro_id && ids.has(a.registro_id)).sort((a, b) => b.em.localeCompare(a.em)).slice(0, 200);
-  }, [auditoria, l]);
+  }, [auditoria, l, entregas, riscos, itensTermo, custos]);
 
   if (!l) return carregando ? null : <p className="text-texto-sec">Não encontrado. <Link className="text-primary" to={`${cfg.rota}?vista=lista`}>Voltar</Link></p>;
   const { p, r, m, objetivos } = l;
   const pode = podeEditarIniciativa(eu, p);
+  const ehProjeto = tipo === 'projeto';
+  const termo = resumoTermo({ entregas, riscos, itens: itensTermo, custos, investimento: p.investimento_previsto, hoje: hojeISO() });
 
   const acao = (patch: Parameters<typeof store.atualizar<'iniciativas'>>[2]) =>
     store.atualizar('iniciativas', { id: p.id }, patch).then(salvo).catch((e) => erro(textoErro(e)));
@@ -54,6 +66,7 @@ function Detalhe({ tipo }: { tipo: TipoModulo }) {
   async function excluir() {
     try {
       // Filhos primeiro (no modo demonstração não há ON DELETE CASCADE).
+      for (const t of ['projeto_entregas', 'projeto_itens', 'projeto_riscos', 'projeto_custos'] as const) await store.remover(t, { iniciativa_id: p.id });
       await store.remover('acoes', { iniciativa_id: p.id });
       await store.remover('matriz', { iniciativa_id: p.id });
       await store.remover('iniciativa_objetivos', { iniciativa_id: p.id });
@@ -84,7 +97,7 @@ function Detalhe({ tipo }: { tipo: TipoModulo }) {
         menu={menu} acao={pode && <Botao variante="secundario" onClick={() => setEditando(true)}><Pencil size={15} /> Editar</Botao>} />
 
       <Cartao className="mb-5 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-        <div className="col-span-2"><p className="mb-1 text-xs text-texto-sec">Conclusão {r.pctTempo !== null && `· ${r.pctTempo}% do tempo`}</p><BarraProgresso pct={r.pct} /></div>
+        <div className="col-span-2"><p className="mb-1 text-xs text-texto-sec">Progresso {r.pctTempo !== null && `· ${r.pctTempo}% do tempo`}</p><BarraProgresso pct={r.pct} /></div>
         <Info rotulo="Etapa"><Selo texto={r.etapa} /></Info>
         <Info rotulo="Prazo"><Selo texto={r.prazo} /></Info>
         <Info rotulo="Período">{fmtData(r.inicio)} a {fmtData(r.fim)}</Info>
@@ -92,9 +105,11 @@ function Detalhe({ tipo }: { tipo: TipoModulo }) {
       </Cartao>
 
       <Abas ativa={aba} onChange={setAba} abas={[
-        { id: 'resumo', rotulo: 'Resumo' }, { id: 'acoes', rotulo: `${cfg.tarefas} (${l.acoes.length})` },
+        { id: 'resumo', rotulo: 'Resumo' },
+        ...(ehProjeto ? [{ id: 'termo' as const, rotulo: 'Termo de abertura' }] : []),
+        { id: 'acoes', rotulo: `${cfg.tarefas} (${l.acoes.length})` },
         { id: 'cronograma', rotulo: 'Cronograma' },
-        { id: 'kpis', rotulo: `KPIs (${l.kpis.length})` },
+        { id: 'kpis', rotulo: `Indicadores vinculados (${l.kpis.length})` },
         ...(eu.perfil === 'admin' ? [{ id: 'historico' as const, rotulo: 'Histórico' }] : []),
       ]} />
 
@@ -112,6 +127,17 @@ function Detalhe({ tipo }: { tipo: TipoModulo }) {
             </dl>
           </Cartao>
           <div className="space-y-4">
+            {ehProjeto && (termo.totalEntregas > 0 || termo.riscosAltos.length > 0 || termo.premissasQuebradas.length > 0 || termo.estourou) && (
+              <Cartao>
+                <button className="mb-2 text-sm font-semibold hover:text-primary" onClick={() => setAba('termo')}>Termo de abertura</button>
+                <ul className="space-y-1.5 text-sm">
+                  {termo.totalEntregas > 0 && <li>Entregas: {termo.entregues} de {termo.totalEntregas}{termo.entregasAtrasadas > 0 && <span className="text-farol-vermelho"> · {termo.entregasAtrasadas} atrasada(s)</span>}</li>}
+                  {termo.riscosAltos.map((x) => <li key={x.id} className="flex items-start gap-1.5 text-farol-vermelho"><AlertTriangle size={14} className="mt-0.5 shrink-0" /> Risco alto: {x.descricao}</li>)}
+                  {termo.premissasQuebradas.map((x) => <li key={x.id} className="text-farol-vermelho">Premissa não cumprida: {x.texto}</li>)}
+                  {termo.estourou && <li className="text-farol-vermelho">Custos acima do previsto ({termo.pctCusto}%)</li>}
+                </ul>
+              </Cartao>
+            )}
             {cfg.temMatriz && <Cartao>
               <p className="mb-2 text-sm font-semibold">Matriz Impacto × Esforço</p>
               {m?.quadrante ? <>
@@ -120,7 +146,7 @@ function Detalhe({ tipo }: { tipo: TipoModulo }) {
               </> : <p className="text-sm text-texto-sec">Não preenchida.</p>}
             </Cartao>}
             <Cartao>
-              <p className="mb-2 text-sm font-semibold">KPIs que {cfg.artigo} {cfg.singular} deve mover</p>
+              <p className="mb-2 text-sm font-semibold">Indicadores vinculados</p>
               {!l.kpis.length && <p className="text-sm text-texto-sec">Nenhum KPI ligado.</p>}
               <ul className="space-y-1">{l.kpis.map((kid) => { const k = kpis.find((x) => x.id === kid); return k && (
                 <li key={kid}><button className="text-left text-sm hover:text-primary" onClick={() => setAba('kpis')}>{k.nome}</button></li>); })}</ul>
@@ -156,6 +182,7 @@ function Detalhe({ tipo }: { tipo: TipoModulo }) {
           {modoTarefas === 'quadro' ? <QuadroTarefas iniciativa={p} /> : <TabelaAcoes iniciativa={p} chaveFiltro={`${tipo}:${p.id}`} />}
         </>
       )}
+      {aba === 'termo' && ehProjeto && <TermoAbertura projeto={p} pode={pode} kpis={l.kpis.map((kid) => kpis.find((k) => k.id === kid)).filter((k): k is NonNullable<typeof k> => !!k)} />}
       {aba === 'cronograma' && <Cronograma iniciativa={p} />}
       {aba === 'kpis' && (
         <div className="space-y-4">
@@ -172,7 +199,8 @@ function Detalhe({ tipo }: { tipo: TipoModulo }) {
               <li key={h.id} className="flex flex-wrap gap-x-3 px-4 py-2.5">
                 <span className="w-36 text-texto-sec">{new Date(h.em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</span>
                 <span className="w-40">{n.pessoa(h.usuario_id)}</span>
-                <span className="text-texto-sec">{{ INSERT: 'criou', UPDATE: 'alterou', DELETE: 'excluiu' }[h.operacao]} {h.tabela === 'acoes' ? cfg.tarefa : h.tabela === 'iniciativas' ? cfg.singular : h.tabela}</span>
+                <span className="text-texto-sec">{{ INSERT: 'criou', UPDATE: 'alterou', DELETE: 'excluiu' }[h.operacao]} {NOME_TABELA[h.tabela] ?? (h.tabela === 'acoes' ? cfg.tarefa : h.tabela === 'iniciativas' ? cfg.singular : h.tabela)}</span>
+                {h.tabela === 'projeto_itens' && h.operacao === 'UPDATE' && (h.depois as { quebrada?: boolean } | null)?.quebrada === true && <span className="text-farol-vermelho">— marcou premissa como não cumprida</span>}
                 {h.operacao === 'UPDATE' && h.depois && <span className="text-xs text-texto-sec">({Object.keys(h.depois).join(', ')})</span>}
               </li>
             ))}

@@ -8,6 +8,8 @@ import { useFiltroSalvo } from '@/hooks/useTabela';
 import { acoesValidas } from '@/domain/calc';
 import { ETAPAS, pontosAtencao } from '@/domain/projetos';
 import { MESES } from '@/lib/format';
+import { nivelRisco } from '@/domain/termo';
+import { useTabela } from '@/hooks/useTabela';
 import { COR_ETAPA, COR_PRAZO, useProjetos, useModulo } from './dados';
 
 const eixo = { fontSize: 11, fill: '#6B7280' };
@@ -28,6 +30,9 @@ export function PainelProjetos() {
   const [f, setF] = useFiltroSalvo(`${cfg.tipo}:painel`, { setor: '' });
   const linhas = todas.filter((l) => !f.setor || l.p.setor_id === f.setor);
   const ativos = linhas.filter((l) => l.r.etapa !== 'Cancelado' && l.p.status_manual !== 'rascunho');
+  const { dados: riscos } = useTabela('projeto_riscos');
+  const riscosAltos = cfg.tipo === 'projeto' ? riscos.filter((x) => x.status === 'aberto' && nivelRisco(x.probabilidade, x.impacto) === 'Alto'
+    && ativos.some((l) => l.p.id === x.iniciativa_id && l.r.etapa !== 'Concluído')) : [];
 
   const numeros = useMemo(() => {
     const abertos = ativos.filter((l) => l.r.etapa !== 'Concluído');
@@ -86,13 +91,23 @@ export function PainelProjetos() {
       </div>
       <Cartao className="mb-4 grid grid-cols-2 p-0 sm:grid-cols-4 lg:grid-cols-7">
         <Celula rotulo={`${cfg.titulo.split(' ')[0]} ativos`} valor={numeros.total} />
-        <Celula rotulo="Conclusão geral" valor={`${numeros.conclusao}%`} cor="#3B5BDB" />
+        <Celula rotulo="Progresso geral" valor={`${numeros.conclusao}%`} cor="#3B5BDB" />
         <Celula rotulo="Em andamento" valor={numeros.andamento} />
         <Celula rotulo="Concluídos" valor={numeros.concluidos} cor="#087F5B" />
         <Celula rotulo="Atrasados" valor={numeros.atrasados} cor={numeros.atrasados ? '#E03131' : undefined} />
         <Celula rotulo="Prazo próximo" valor={numeros.atencao} cor={numeros.atencao ? '#B07000' : undefined} />
         <Celula rotulo={`${cfg.tarefas} atrasadas`} valor={`${numeros.acoesAtrasadas}/${numeros.acoes}`} />
       </Cartao>
+      {riscosAltos.length > 0 && (
+        <Cartao className="mb-4">
+          <p className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-farol-vermelho"><AlertTriangle size={15} /> Riscos altos em aberto ({riscosAltos.length})</p>
+          <ul className="grid gap-1.5 text-sm sm:grid-cols-2">
+            {riscosAltos.map((x) => (
+              <li key={x.id}><Link to={`/projetos/${x.iniciativa_id}`} className="hover:text-primary">{x.descricao}<span className="block text-xs text-texto-sec">{nomeDe(x.iniciativa_id)} · {n.pessoa(x.responsavel_id)}</span></Link></li>
+            ))}
+          </ul>
+        </Cartao>
+      )}
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Grafico titulo="% concluído × % do tempo decorrido">

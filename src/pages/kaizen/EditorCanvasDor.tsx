@@ -22,7 +22,7 @@ const GUT = [
 ] as const;
 
 /** Canvas da dor: deixa claro qual é o problema, quanto ele custa e o que já se sabe, antes de buscar causas. */
-export function EditorCanvasDor({ f, inicial, salvar, somenteLeitura }: PropsEditor<DadosCanvasDor>) {
+export function EditorCanvasDor({ f, inicial, salvar, somenteLeitura, semProximoPasso }: PropsEditor<DadosCanvasDor> & { semProximoPasso?: boolean }) {
   const [d, setD] = useState<DadosCanvasDor>(() => {
     const v = canvasDorVazio();
     return { blocos: { ...v.blocos, ...(inicial?.blocos ?? {}) }, gut: { ...v.gut, ...(inicial?.gut ?? {}) } };
@@ -61,13 +61,13 @@ export function EditorCanvasDor({ f, inicial, salvar, somenteLeitura }: PropsEdi
         )).flatMap((el, i) => (i === 0 ? [el, <PainelGut key="gut" d={d} gut={gut} somenteLeitura={somenteLeitura} mudar={mudar} />] : [el]))}
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center gap-3 rounded-card border border-borda bg-white p-4">
+      {!semProximoPasso && <div className="mt-4 flex flex-wrap items-center gap-3 rounded-card border border-borda bg-white p-4">
         <p className="mr-auto text-sm"><b>Próximo passo:</b> confirme as causas suspeitas. A nova análise fica na mesma pasta.</p>
         {!somenteLeitura && <>
           <button onClick={() => abrirFerramenta('ishikawa')} className="flex items-center gap-1.5 rounded-lg border border-borda px-3 py-2 text-sm hover:border-primary hover:text-primary"><Fish size={15} />Abrir Ishikawa com esta dor</button>
           <button onClick={() => abrirFerramenta('cinco_porques')} className="flex items-center gap-1.5 rounded-lg border border-borda px-3 py-2 text-sm hover:border-primary hover:text-primary"><HelpCircle size={15} />Abrir 5 Porquês</button>
         </>}
-      </div>
+      </div>}
     </div>
   );
 }

@@ -1,13 +1,14 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Gauge, Plus } from 'lucide-react';
 import { useEu } from '@/auth/AuthProvider';
 import { useTabela, useFiltroSalvo } from '@/hooks/useTabela';
 import { useNomes } from '@/hooks/useDadosBase';
-import { Ajuda, Botao, CabecalhoPagina, Cartao, FarolBolinha, GLOSSARIO, Pendente, Selecao, TelaVazia } from '@/components/ui';
+import { Ajuda, Botao, CabecalhoPagina, Cartao, FarolBolinha, GLOSSARIO, Selecao, TelaVazia } from '@/components/ui';
 import { farolKpi, resultadoKpi, ultimoLancamento, type Farol } from '@/domain/calc';
 import { podeCriarItens } from '@/domain/permissions';
 import { fmtKpi } from '@/lib/format';
+import { FormKpi } from './FormKpi';
 
 export function ListaKpis() {
   const { eu } = useEu();
@@ -23,7 +24,9 @@ export function ListaKpis() {
   }).filter((l) => (!f.setor || l.k.setor_id === f.setor) && (!f.farol || l.farol === f.farol) && (!f.objetivo || l.k.objetivo_id === f.objetivo)),
   [kpis, lancs, f]);
 
-  const botao = podeCriarItens(eu) && <Botao><Plus size={16} /> Novo KPI</Botao>;
+  const [novo, setNovo] = useState(false);
+  const botao = podeCriarItens(eu) && <Botao onClick={() => setNovo(true)}><Plus size={16} /> Novo KPI</Botao>;
+  const form = novo && <FormKpi onFechar={() => setNovo(false)} />;
 
   if (!carregando && !kpis.length) {
     return (
@@ -31,7 +34,7 @@ export function ListaKpis() {
         <CabecalhoPagina titulo="KPIs" />
         <TelaVazia icone={<Gauge size={28} />} titulo="Meça o que importa"
           texto="KPIs mostram, mês a mês, se a estratégia está dando resultado. Crie o primeiro e lance os resultados." acao={botao} />
-        <Pendente etapa={3} itens={['Formulário "+ Novo KPI"']} />
+        {form}
       </>
     );
   }
@@ -70,7 +73,7 @@ export function ListaKpis() {
           </tbody>
         </table>
       </Cartao>
-      <Pendente etapa={3} itens={['Formulário "+ Novo KPI" com "Mais detalhes"']} />
+      {form}
     </>
   );
 }

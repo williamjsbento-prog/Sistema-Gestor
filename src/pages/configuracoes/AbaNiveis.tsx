@@ -1,6 +1,7 @@
 import { Cartao } from '@/components/ui';
 import { DESCRICAO_PERFIL, NOME_PERFIL, TABELA_ACESSO } from '@/domain/permissions';
 import type { Perfil } from '@/types/db';
+import { AcessoModulos } from './AcessoModulos';
 
 const PERFIS: Perfil[] = ['admin', 'gestor', 'membro', 'leitor'];
 
@@ -27,6 +28,7 @@ export function AbaNiveis() {
           </tbody>
         </table>
       </Cartao>
+      <AcessoModulos />
     </div>
   );
 }

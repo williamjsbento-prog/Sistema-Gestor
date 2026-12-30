@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Check, CheckCircle2, Eye, FilePlus2, Paperclip, Pencil, Send, Undo2, X, XCircle } from 'lucide-react';
+import { ArrowLeft, Check, CheckCircle2, Eye, FilePlus2, GitCompare, Paperclip, Pencil, Printer, Send, Undo2, X, XCircle } from 'lucide-react';
 import { useEu } from '@/auth/AuthProvider';
 import { useTabela } from '@/hooks/useTabela';
 import { useNomes } from '@/hooks/useDadosBase';
 import { Abas, Botao, CampoLinha, Cartao, Entrada, MenuMais, Modal, Selecao, Texto, cx, useAviso } from '@/components/ui';
 import { Markdown } from '@/components/Markdown';
 import {
-  STATUS_DOCUMENTO, STATUS_VERSAO, TIPOS_DOCUMENTO, etapaAtual, rotuloRevisao, situacaoRevisao, versaoEmAndamento,
+  STATUS_DOCUMENTO, STATUS_VERSAO, TIPOS_DOCUMENTO, compararTextos, etapaAtual, publicoDoDocumento, rotuloRevisao, situacaoPrazo, situacaoRevisao, versaoEmAndamento,
 } from '@/domain/documentos';
 import { podeEditarDocumento } from '@/domain/permissions';
 import { hojeISO } from '@/domain/calc';
@@ -109,6 +109,7 @@ function Documento_({ d }: { d: Documento }) {
           Próxima revisão: {fmtData(d.proxima_revisao)}{sit === 'vencida' && ' (vencida)'}
         </span>}
       </div>
+      <Propriedades d={d} podeEditar={podeEditar} mudar={mudar} />
 
       <Abas<Aba> ativa={aba} onChange={setAba} abas={[
         { id: 'vigente', rotulo: 'Versão vigente' },
@@ -120,7 +121,7 @@ function Documento_({ d }: { d: Documento }) {
         {aba === 'vigente' && <AbaVigente d={d} v={vigente} aprovacoes={aprovacoes} leituras={todasLeituras} />}
         {aba === 'revisao' && <AbaRevisao d={d} v={andamento} aprovacoes={aprovacoes} podeEditar={podeEditar} novaRevisao={novaRevisao} rpc={rpc} />}
         {aba === 'historico' && <AbaHistorico versoes={versoes} aprovacoes={aprovacoes} />}
-        {aba === 'leituras' && <AbaLeituras v={vigente} leituras={todasLeituras} />}
+        {aba === 'leituras' && <AbaLeituras d={d} v={vigente} leituras={todasLeituras} />}
       </div>
     </>
   );
@@ -131,7 +132,10 @@ function Folha({ d, v, aprovacoes, children }: { d: Documento; v: DocumentoVersa
   const n = useNomes();
   const decisores = aprovacoes.filter((a) => a.versao_id === v.id && a.rodada === v.rodada && a.decisao === 'aprovado');
   return (
-    <Cartao className="mx-auto max-w-4xl p-0">
+    <Cartao className="area-impressao mx-auto max-w-4xl p-0">
+      <p className="hidden border-b border-borda px-6 py-1 text-center text-[10px] uppercase tracking-wide text-texto-sec print:block">
+        Cópia não controlada · impressa em {new Date().toLocaleDateString('pt-BR')} · confira a versão vigente no sistema
+      </p>
       <div className="grid grid-cols-[auto_1fr_auto] items-center gap-4 border-b border-borda px-6 py-3 text-xs">
         <span className="font-mono text-sm font-semibold text-marinho">{d.codigo}</span>
         <span className="truncate text-center text-sm font-semibold">{d.titulo}</span>
@@ -168,9 +172,17 @@ function AbaVigente({ d, v, aprovacoes, leituras }: { d: Documento; v?: Document
   if (!v) return <Cartao className="text-center text-sm text-texto-sec">{d.status === 'obsoleto' ? 'Documento obsoleto: não há versão em uso.' : 'Ainda não há versão aprovada. Acompanhe na aba Revisão.'}</Cartao>;
   const minha = leituras.find((l) => l.versao_id === v.id && l.usuario_id === eu.id);
   const confirmar = () => store.inserir('documento_leituras', { versao_id: v.id }).then(() => salvo('Leitura confirmada.')).catch((e) => erro(textoErro(e)));
+  const imprimir = () => {
+    document.body.classList.add('imprimindo');
+    const sair = () => { document.body.classList.remove('imprimindo'); window.removeEventListener('afterprint', sair); };
+    window.addEventListener('afterprint', sair);
+    window.print();
+  };
   return (
     <Folha d={d} v={v} aprovacoes={aprovacoes}>
-      <div className="flex items-center justify-end gap-3 border-t border-borda bg-fundo px-6 py-3 text-sm">
+      <div className="nao-imprimir flex flex-wrap items-center justify-end gap-3 border-t border-borda bg-fundo px-6 py-3 text-sm">
+        <Botao variante="secundario" onClick={imprimir}><Printer size={15} className="mr-1 inline" />Imprimir</Botao>
+        {d.leitura_obrigatoria && !minha && <span className="mr-auto text-amber-700">Leitura obrigatória</span>}
         {minha
           ? <span className="flex items-center gap-1 text-green-700"><CheckCircle2 size={16} />Você confirmou a leitura em {dataHora(minha.lido_em)}</span>
           : <Botao onClick={confirmar}><Check size={15} className="mr-1 inline" />Li e estou ciente</Botao>}
@@ -395,6 +407,8 @@ function ModalEnviar({ aberto, onFechar, onEnviar }: { aberto: boolean; onFechar
 function AbaHistorico({ versoes, aprovacoes }: { versoes: DocumentoVersao[]; aprovacoes: DocumentoAprovacao[] }) {
   const n = useNomes();
   const [ver, setVer] = useState<DocumentoVersao | null>(null);
+  const [comparar, setComparar] = useState<DocumentoVersao | null>(null);
+  const anterior = (v: DocumentoVersao) => versoes.filter((x) => x.numero < v.numero).sort((a, b) => b.numero - a.numero)[0];
   return (
     <Cartao className="overflow-x-auto p-0">
       <table className="w-full min-w-[820px] text-sm">
@@ -414,7 +428,10 @@ function AbaHistorico({ versoes, aprovacoes }: { versoes: DocumentoVersao[]; apr
                   <div key={a.id} className={a.decisao === 'reprovado' ? 'text-red-700' : ''}>{a.decisao === 'aprovado' ? '✓' : '✗'} {n.pessoa(a.aprovador_id)} · {dataHora(a.decidido_em)}{a.comentario && <> — “{a.comentario}”</>}</div>
                 )) : '—'}</td>
                 <td className="whitespace-nowrap p-3">{v.publicado_em ? fmtData(v.publicado_em.slice(0, 10)) : '—'}</td>
-                <td className="p-3"><button type="button" className="text-primary hover:underline" onClick={() => setVer(v)}>Ver</button></td>
+                <td className="whitespace-nowrap p-3">
+                  <button type="button" className="text-primary hover:underline" onClick={() => setVer(v)}>Ver</button>
+                  {anterior(v) && <button type="button" className="ml-3 text-primary hover:underline" onClick={() => setComparar(v)}><GitCompare size={13} className="mr-1 inline" />Comparar</button>}
+                </td>
               </tr>
             );
           })}
@@ -423,19 +440,23 @@ function AbaHistorico({ versoes, aprovacoes }: { versoes: DocumentoVersao[]; apr
       <Modal titulo={ver ? rotuloRevisao(ver.numero) : ''} aberto={!!ver} onFechar={() => setVer(null)} largura="max-w-3xl">
         {ver && <div className="max-h-[70vh] overflow-y-auto"><Markdown texto={ver.conteudo} /><Anexo v={ver} /></div>}
       </Modal>
+      {comparar && anterior(comparar) && <Comparacao antes={anterior(comparar)!} depois={comparar} onFechar={() => setComparar(null)} />}
     </Cartao>
   );
 }
 
-function AbaLeituras({ v, leituras }: { v?: DocumentoVersao; leituras: { versao_id: string; usuario_id: string; lido_em: string }[] }) {
+function AbaLeituras({ d, v, leituras }: { d: Documento; v?: DocumentoVersao; leituras: { versao_id: string; usuario_id: string; lido_em: string }[] }) {
   const n = useNomes();
   if (!v) return <Cartao className="text-center text-sm text-texto-sec">As confirmações de leitura começam quando houver uma versão vigente.</Cartao>;
-  const ativos = n.usuarios.filter((u) => u.ativo);
+  const ativos = publicoDoDocumento(d, n.usuarios, n.setores);
   const lidas = leituras.filter((l) => l.versao_id === v.id);
   const pct = ativos.length ? Math.round((lidas.length / ativos.length) * 100) : 0;
   return (
     <Cartao className="max-w-2xl">
-      <p className="mb-1 font-semibold">{lidas.length} de {ativos.length} pessoas confirmaram a leitura da {rotuloRevisao(v.numero)}</p>
+      <p className="mb-1 font-semibold">{lidas.filter((l) => ativos.some((u) => u.id === l.usuario_id)).length} de {ativos.length} pessoas confirmaram a leitura da {rotuloRevisao(v.numero)}</p>
+      <p className="mb-2 text-xs text-texto-sec">
+        {d.leitura_obrigatoria ? 'Leitura obrigatória' : 'Leitura opcional'} · público: {d.publico_setores?.length ? d.publico_setores.map((s) => n.setor(s)?.nome ?? '—').join(', ') : 'toda a empresa'}
+      </p>
       <div className="mb-4 h-2 rounded-full bg-fundo"><div className="h-2 rounded-full bg-green-600" style={{ width: `${pct}%` }} /></div>
       <ul className="divide-y divide-borda text-sm">
         {ativos.map((u) => {
@@ -445,5 +466,66 @@ function AbaLeituras({ v, leituras }: { v?: DocumentoVersao; leituras: { versao_
         })}
       </ul>
     </Cartao>
+  );
+}
+
+// ---------------------------------------------------------------------
+function Propriedades({ d, podeEditar, mudar }: { d: Documento; podeEditar: boolean; mudar: (p: Partial<Documento>) => Promise<unknown> }) {
+  const n = useNomes();
+  const [aberto, setAberto] = useState(false);
+  const validadeSit = situacaoPrazo(d.validade, hojeISO());
+  const publico = d.publico_setores ?? [];
+  const alternar = (id: string) => mudar({ publico_setores: publico.includes(id) ? publico.filter((x) => x !== id) : [...publico, id] });
+  return (
+    <div className="mb-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-texto-sec">
+      <label className="flex items-center gap-2">Validade
+        <input type="date" disabled={!podeEditar} value={d.validade ?? ''} onChange={(e) => mudar({ validade: e.target.value || null })}
+          className="rounded-lg border border-borda bg-white px-2 py-1 text-texto disabled:bg-fundo" />
+        {validadeSit === 'vencida' && <span className="font-semibold text-red-700">vencida</span>}
+        {validadeSit === 'vence_logo' && <span className="text-amber-700">vence em breve</span>}
+      </label>
+      <label className="flex min-w-[16rem] flex-1 items-center gap-2">Palavras-chave
+        <CampoLinha className="flex-1" valor={d.palavras_chave ?? ''} desabilitado={!podeEditar} placeholder="Ex.: estoque, recebimento, nota fiscal"
+          salvar={async (v) => { await mudar({ palavras_chave: v.trim().slice(0, 300) || null }); }} />
+      </label>
+      <label className="flex items-center gap-2">
+        <input type="checkbox" disabled={!podeEditar} checked={!!d.leitura_obrigatoria} onChange={(e) => mudar({ leitura_obrigatoria: e.target.checked })} />
+        Leitura obrigatória
+      </label>
+      <div className="relative">
+        <button type="button" disabled={!podeEditar} onClick={() => setAberto(!aberto)} className="rounded-lg border border-borda bg-white px-2 py-1 text-texto hover:border-primary disabled:bg-fundo">
+          Público: {publico.length ? `${publico.length} setor${publico.length > 1 ? 'es' : ''}` : 'toda a empresa'} ▾
+        </button>
+        {aberto && (
+          <div className="absolute z-20 mt-1 max-h-64 w-72 overflow-y-auto rounded-lg border border-borda bg-white p-2 shadow-lg">
+            <p className="mb-1 text-xs text-texto-sec">Sem setor marcado = toda a empresa. Cada setor inclui os subsetores.</p>
+            {n.setores.map((s) => <label key={s.id} className="flex items-center gap-2 py-0.5 text-texto"><input type="checkbox" checked={publico.includes(s.id)} onChange={() => alternar(s.id)} />{s.nome}</label>)}
+            {!n.setores.length && <p className="text-xs italic">Cadastre setores em Configurações › Setores.</p>}
+            <div className="mt-2 text-right"><Botao variante="secundario" onClick={() => setAberto(false)}>Fechar</Botao></div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function Comparacao({ antes, depois, onFechar }: { antes: DocumentoVersao; depois: DocumentoVersao; onFechar: () => void }) {
+  const linhas = useMemo(() => compararTextos(antes.conteudo, depois.conteudo), [antes, depois]);
+  const inc = linhas.filter((l) => l.tipo === 'incluida').length; const rem = linhas.filter((l) => l.tipo === 'removida').length;
+  return (
+    <Modal titulo={`${rotuloRevisao(antes.numero)} → ${rotuloRevisao(depois.numero)}`} aberto onFechar={onFechar} largura="max-w-4xl">
+      <p className="mb-2 text-sm text-texto-sec">
+        <span className="text-green-700">+{inc} linha{inc === 1 ? '' : 's'} incluída{inc === 1 ? '' : 's'}</span> · <span className="text-red-700">−{rem} removida{rem === 1 ? '' : 's'}</span>
+        {depois.resumo_alteracao && <> · “{depois.resumo_alteracao}”</>}
+      </p>
+      <div className="max-h-[65vh] overflow-y-auto rounded-lg border border-borda font-mono text-xs leading-relaxed">
+        {linhas.map((l, i) => (
+          <div key={i} className={cx('whitespace-pre-wrap px-3', l.tipo === 'incluida' && 'bg-green-50 text-green-900', l.tipo === 'removida' && 'bg-red-50 text-red-900 line-through')}>
+            <span className="mr-2 select-none text-texto-sec">{l.tipo === 'incluida' ? '+' : l.tipo === 'removida' ? '−' : ' '}</span>{l.texto || ' '}
+          </div>
+        ))}
+        {!inc && !rem && <p className="p-4 text-center font-sans text-texto-sec">O texto das duas revisões é igual (pode ter mudado só o anexo).</p>}
+      </div>
+    </Modal>
   );
 }
