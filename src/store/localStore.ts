@@ -388,7 +388,8 @@ export function criarLocalStore(): Store {
         let n = 0;
         for (const l of lancs.filter((x) => x.recorrente_mensal && x.data < inicio)) {
           if (lancs.some((g) => g.origem_id === l.id && g.data.slice(0, 7) === inicio.slice(0, 7))) continue;
-          inserirBruto(b, 'fin_lancamentos', { ...l, id: undefined, data: inicio, pago: false, recorrente_mensal: false, origem_id: l.id });
+          const { id: _id, ...resto } = l; // eslint-disable-line @typescript-eslint/no-unused-vars
+          inserirBruto(b, 'fin_lancamentos', { ...resto, data: inicio, pago: false, recorrente_mensal: false, origem_id: l.id });
           n++;
         }
         salvar(b); if (n) avisarMudanca('fin_lancamentos');
