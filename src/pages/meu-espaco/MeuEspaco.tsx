@@ -1,9 +1,12 @@
 import { useState } from 'react';
 import { Briefcase, Wallet, StickyNote, TrendingUp, Lock } from 'lucide-react';
 import { useEu } from '@/auth/AuthProvider';
-import { Pendente, cx } from '@/components/ui';
+import { cx } from '@/components/ui';
 import { fmtDataLonga } from '@/lib/format';
 import { MeuTrabalho } from './MeuTrabalho';
+import { MinhasFinancas } from './MinhasFinancas';
+import { MinhasNotas } from './MinhasNotas';
+import { MinhaCarreira } from './MinhaCarreira';
 
 type Aba = 'trabalho' | 'financas' | 'notas' | 'carreira';
 const ABAS: { id: Aba; rotulo: string; icone: typeof Briefcase; cor: string }[] = [
@@ -36,9 +39,9 @@ export function MeuEspaco() {
       {aba !== 'trabalho' && (
         <p className="flex items-center gap-1.5 text-xs text-texto-sec"><Lock size={12} /> Só você vê esta área.</p>
       )}
-      {aba === 'financas' && <Pendente etapa={6} itens={['Seletor de mês; Receitas, Despesas e Saldo', '"+ Lançamento" curto; lista por dia; marcar pago', 'Rosca por categoria e barras de 6 meses', 'Metas de economia com "Guardar"', 'Recorrentes via rpc gerar_recorrentes (já pronto no banco)']} />}
-      {aba === 'notas' && <Pendente etapa={6} itens={['Post-its em grade com 6 cores (CORES_NOTA)', 'Checklist, etiqueta, fixar, busca e filtro', 'Ligação opcional com plano ou projeto']} />}
-      {aba === 'carreira' && <Pendente etapa={6} itens={['"Onde estou → Onde quero chegar"', 'Trilha de marcos', 'Competências com as 3 maiores lacunas (calc.maioresLacunas)', 'Quadro de metas de desenvolvimento', 'Três perguntas na primeira visita']} />}
+      {aba === 'financas' && <MinhasFinancas />}
+      {aba === 'notas' && <MinhasNotas />}
+      {aba === 'carreira' && <MinhaCarreira />}
     </>
   );
 }
